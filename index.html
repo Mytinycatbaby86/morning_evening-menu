@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#a2b3c8">
+<meta name="theme-color" content="#86a9cf">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -162,6 +162,12 @@ h1,.date,.sub,.sec h2,.sec p,.hint{text-shadow:0 0 1px rgba(40,56,78,.75),0 0 3p
 :root{--g1:#9db1c8;--g2:#afc2d1;--g3:#b9cad7;--g4:#c4d1dc}
 body[data-mode=evening]{--g4:#b2bdca}
 h1,.date,.sub,.sec h2,.sec p,.hint{text-shadow:0 0 1px rgba(35,50,72,.85),0 0 4px rgba(35,50,72,.5),0 1px 14px rgba(35,50,72,.6)}
+
+/* cheerful blue morning */
+:root{--g1:#86a9cf;--g2:#9dbcdd;--g3:#aecae6;--g4:#b9d1ea}
+body[data-mode=evening]{--g1:#5d6d84;--g2:#7f8c9c;--g3:#aebdcf;--g4:#b2bdca}
+h1,.date,.sub,.sec h2,.sec p,.hint{text-shadow:0 0 1px rgba(40,85,140,.7),0 0 4px rgba(40,85,140,.4),0 1px 14px rgba(40,85,140,.5)}
+body[data-mode=evening] :is(h1,.date,.sub,.sec h2,.sec p,.hint){text-shadow:0 0 1px rgba(35,50,72,.85),0 0 4px rgba(35,50,72,.5),0 1px 14px rgba(35,50,72,.6)}
 </style>
 </head>
 <body>
@@ -191,7 +197,7 @@ function draw(t){
     cx.save();cx.translate(x,y);cx.rotate(b.a+sw*.12);cx.scale(b.sx,1);
     const g=cx.createRadialGradient(0,0,0,0,0,r);
     if(b.k==='l'){g.addColorStop(0,dk?'rgba(225,232,245,.16)':'rgba(255,255,255,.32)');g.addColorStop(1,'rgba(255,255,255,0)');cx.globalCompositeOperation='lighter'}
-    else{g.addColorStop(0,dk?'rgba(30,40,58,.26)':'rgba(70,92,120,.15)');g.addColorStop(.6,dk?'rgba(30,40,58,.11)':'rgba(70,92,120,.06)');g.addColorStop(1,'rgba(70,92,120,0)');cx.globalCompositeOperation='source-over'}
+    else{g.addColorStop(0,dk?'rgba(30,40,58,.26)':'rgba(50,95,150,.15)');g.addColorStop(.6,dk?'rgba(30,40,58,.11)':'rgba(50,95,150,.06)');g.addColorStop(1,'rgba(50,95,150,0)');cx.globalCompositeOperation='source-over'}
     cx.fillStyle=g;cx.beginPath();cx.arc(0,0,r,0,6.283);cx.fill();cx.restore();
   }
 }
@@ -382,7 +388,7 @@ const itemList=items=>`<ol>${items.map(a=>`<li><span>${esc(a.name)}</span><span>
 function render(){
   stopTimers();
   const r=ui.run?'run':ui.check?'check':route();
-  const md=ui.run?ui.run.mode:ui.check?'morning':r==='evening'?'evening':r==='morning'?'morning':(ui.mode||'morning');
+  const md=ui.run?ui.run.mode:(r==='evening'||(ui.view==='edone'&&r==='evening'))?'evening':'morning';
   if(r==='morning'||r==='evening'){if(ui.mode&&ui.mode!==r){ui.time=null;ui.feel=null;ui.view=null}ui.mode=r}
   if(document.body.dataset.mode!==md){document.body.dataset.mode=md;draw(performance.now()/1000)}
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.r===r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
