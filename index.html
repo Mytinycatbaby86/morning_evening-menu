@@ -401,7 +401,9 @@ function setBg(kind){
 let embedsBlocked=false;
 document.addEventListener('securitypolicyviolation',e=>{if(/youtube/i.test(e.blockedURI||'')&&!embedsBlocked){embedsBlocked=true;if(ui.run)drawStep(true)}});
 const ytId=s=>{s=String(s||'').trim();const m=s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(s)?s:'')};
-const ytSrc=(id,extra='')=>'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&autoplay=1'+extra;
+const ytOrigin=/^https?:/.test(location.origin)?'&origin='+encodeURIComponent(location.origin):'';
+const ytSrc=(id,extra='')=>'https://www.youtube.com/embed/'+encodeURIComponent(id)+'?rel=0&playsinline=1&iv_load_policy=3&autoplay=1&enablejsapi=1'+ytOrigin+extra;
+const SBX='allow-scripts allow-same-origin allow-presentation';
 const ytWatch=id=>'https://www.youtube.com/watch?v='+encodeURIComponent(id);
 
 /* ---------- rendering ---------- */
@@ -481,7 +483,7 @@ function drawStep(keepTime){
   if(!keepTime){r.left=Math.max(1,Math.round(+a.min*60));r.total=r.left}
   r.total=r.total||r.left;
   let body='';
-  if(a.kind==='video'){const id=ytId(a.yt);body=id&&!embedsBlocked?`<div class="vid"><iframe src="${ytSrc(id)}" title="${esc(a.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:`<div class="card side" style="margin-top:18px"><p>This page can't play videos inside it on this device, so this one opens in a new tab. Your timer keeps running here.</p>${id?`<a class="btn main" href="${ytWatch(id)}" target="_blank" rel="noopener">Open video</a>`:'<p class="muted">Add the video link in Library.</p>'}</div>`}
+  if(a.kind==='video'){const id=ytId(a.yt);body=id&&!embedsBlocked?`<div class="vid"><iframe src="${ytSrc(id)}" title="${esc(a.name)}" sandbox="${SBX}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><details class="small" style="margin-top:8px;text-align:left"><summary>Video not playing?</summary><p>YouTube sometimes asks you to sign in. Signing in can't work inside the app, and the buttons in the video are switched off so it can't pull you into YouTube. Your timer keeps running. Try Next, or open just this one video:</p><a class="btn" href="${ytWatch(id)}" target="_blank" rel="noopener">Open only this video</a></details>`:`<div class="card side" style="margin-top:18px"><p>This page can't play videos inside it on this device, so this one opens in a new tab. Your timer keeps running here.</p>${id?`<a class="btn main" href="${ytWatch(id)}" target="_blank" rel="noopener">Open video</a>`:'<p class="muted">Add the video link in Library.</p>'}</div>`}
   else if(a.kind==='link')body=`<div class="card side" style="margin-top:18px"><p>${esc(a.note||'Opens in a new tab. Your timer keeps running here; come back when you are done.')}</p>${okUrl(a.url)?`<a class="btn main" href="${esc(a.url)}" target="_blank" rel="noopener">Open lesson</a>`:'<p class="muted">Add the link in Library.</p>'}</div>`;
   else if(a.kind==='breath')body=`<div class="breath" aria-live="polite"><i id="bc"></i><span id="bt">Get comfortable</span></div>${a.note?`<p class="small">${esc(a.note)}</p>`:''}`;
   else if(a.kind==='journal')body=`<p class="cue" id="cue"></p><textarea id="dump" placeholder="Write anything. Messy is fine." aria-label="Journal">${esc(r.dump)}</textarea>`;
@@ -489,7 +491,7 @@ function drawStep(keepTime){
   else body=`<p class="cue" id="cue" aria-live="polite"></p><p class="next" id="nx"></p>`;
   const nextA=r.items[r.i+1];
   const ytm=r.sound.startsWith('yt:')&&a.kind!=='video'?byId(r.sound.slice(3)):null;
-  const mini=ytm&&ytId(ytm.yt)?(embedsBlocked?`<p class="small" style="margin-top:14px"><a href="${ytWatch(ytId(ytm.yt))}" target="_blank" rel="noopener">Play ${esc(ytm.name)} in a new tab</a></p>`:`<div class="mini"><iframe src="${ytSrc(ytId(ytm.yt),'&loop=1&playlist='+encodeURIComponent(ytId(ytm.yt)))}" title="Music" allow="autoplay; encrypted-media"></iframe></div>`):'';
+  const mini=ytm&&ytId(ytm.yt)?(embedsBlocked?`<p class="small" style="margin-top:14px"><a href="${ytWatch(ytId(ytm.yt))}" target="_blank" rel="noopener">Play ${esc(ytm.name)} in a new tab</a></p>`:`<div class="mini"><iframe src="${ytSrc(ytId(ytm.yt),'&loop=1&playlist='+encodeURIComponent(ytId(ytm.yt)))}" title="Music" sandbox="${SBX}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`):'';
   const big=a.kind==='video'||a.kind==='journal';
   app.innerHTML=`<section class="run card" style="margin-top:-30px">
     <p class="step">${esc(r.name)} · ${r.i+1} of ${r.items.length}</p>
