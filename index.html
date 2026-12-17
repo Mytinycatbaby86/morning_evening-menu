@@ -187,6 +187,11 @@ nav.tabs{background:linear-gradient(to bottom,rgba(0,0,0,0),var(--g4) 32%)}
 nav.tabs a{background:rgba(255,255,255,.8)}
 .hint{margin:26px 0 0}
 header{margin-bottom:40px}
+
+/* background lives on html so the leaf motion and grain show, and pull-down matches */
+body{background:none!important}
+html{background:#a2b3c8 linear-gradient(180deg,#a2b3c8 0%,#b8cad5 30%,#cadae2 58%,#e4ebf0 100%) fixed}
+html.ev{background:#5d6d84 linear-gradient(180deg,#5d6d84 0%,#7f8c9c 30%,#aebdcf 58%,#b2bdca 100%) fixed}
 </style>
 </head>
 <body>
@@ -409,7 +414,7 @@ function render(){
   const r=ui.run?'run':ui.check?'check':route();
   const md=ui.run?ui.run.mode:(r==='evening'||(ui.view==='edone'&&r==='evening'))?'evening':'morning';
   if(r==='morning'||r==='evening'){if(ui.mode&&ui.mode!==r){ui.time=null;ui.feel=null;ui.view=null}ui.mode=r}
-  if(document.body.dataset.mode!==md){document.body.dataset.mode=md;const top=md==='evening'?'#5d6d84':'#a2b3c8';document.documentElement.style.background=top;document.querySelector('meta[name=theme-color]')?.setAttribute('content',top);draw(performance.now()/1000)}
+  if(document.body.dataset.mode!==md){document.body.dataset.mode=md;const top=md==='evening'?'#5d6d84':'#a2b3c8';document.documentElement.classList.toggle('ev',md==='evening');document.querySelector('meta[name=theme-color]')?.setAttribute('content',top);draw(performance.now()/1000)}
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.r===r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('#tabs').hidden=r==='run';const tb=document.querySelector('#tabs a[data-r="'+(ui.check?'morning':r)+'"]');if(tb&&r==='check')tb.setAttribute('aria-current','page');
   const w=S.settings.worthy;$('#viz').hidden=!(r==='morning'||r==='evening')||!!ui.view;$('#viz').textContent=r==='evening'?'Let it go first?':'Visualize first?';$('#viz').href=okUrl(w)?w:'#library';
