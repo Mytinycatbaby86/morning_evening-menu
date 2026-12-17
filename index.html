@@ -198,6 +198,11 @@ body[data-mode=evening] .btn.soft{border-color:rgba(71,83,101,.45)}
 /* pop-up windows: taller, soft blurred backdrop */
 .sheet{background:rgba(120,140,165,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .sheet>div{max-height:calc(100vh - 24px - env(safe-area-inset-top));max-height:calc(100dvh - 24px - env(safe-area-inset-top));box-shadow:0 -6px 30px rgba(50,70,95,.12)}
+.ripples{position:relative;width:170px;height:170px;margin:26px auto}
+.ripples i{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.95);background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);animation:rip2 9s ease-out infinite;opacity:0}
+.ripples i:nth-child(2){animation-delay:3s}.ripples i:nth-child(3){animation-delay:6s}
+@keyframes rip2{0%{transform:scale(.25);opacity:0}15%{opacity:.9}100%{transform:scale(1.1);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ripples i{animation:none;opacity:.6;transform:scale(.8)}.ripples i:nth-child(2){transform:scale(.55)}.ripples i:nth-child(3){transform:scale(.3)}}
 </style>
 </head>
 <body>
@@ -383,7 +388,9 @@ function suggestions(){
 
 /* ---------- audio ---------- */
 let AC=null,bg=null,bgKind='off';
-function ac(){if(!AC){const K=window.AudioContext||window.webkitAudioContext;if(!K)return null;try{AC=new K()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+let keep=null;
+function unmute(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(!keep){try{keep=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');keep.loop=true;keep.setAttribute('playsinline','');keep.volume=0.01}catch(e){}}keep?.play?.().catch(()=>{})}
+function ac(){unmute();if(!AC){const K=window.AudioContext||window.webkitAudioContext;if(!K)return null;try{AC=new K()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
 function tone(a,dest,f,vol,dur){const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(dest);o.start(t);o.stop(t+dur+.1)}
 function chime(){const a=ac();if(!a)return;tone(a,a.destination,528,.07,2.4);tone(a,a.destination,792,.03,1.8)}
 function bowl(a,dest){const b=[196,220,261.6,293.7,329.6][Math.random()*5|0];tone(a,dest,b,.09,9);tone(a,dest,b*2.76,.03,6);tone(a,dest,b*5.4,.012,4)}
@@ -490,7 +497,7 @@ function startRun(name,items,sound){
   ui.run.rec={id:(mode==='evening'?'e':'m')+Date.now(),mode,date:todayKey(),start:Date.now(),time:ui.time,before:ui.feel,note:ui.note,items:items.map(a=>a.id),types:[...new Set(items.map(a=>a.type))]};
   scrollTo(0,0);render();
 }
-function stepSound(a){const r=ui.run;if(a.kind==='video')return'off';if(a.kind==='sound')return'bowls';return r.sound.startsWith('yt:')?(IOS?'pad':'off'):r.sound}
+function stepSound(a){const r=ui.run;if(a.kind==='video')return'off';if(a.kind==='sound')return(r.sound&&r.sound!=='off'&&SOUNDS[r.sound])?r.sound:'bowls';return r.sound.startsWith('yt:')?(IOS?'pad':'off'):r.sound}
 function drawStep(keepTime){
   const r=ui.run,a=r.items[r.i];stopTimers();
   if(!keepTime){r.left=Math.max(1,Math.round(+a.min*60));r.total=r.left}
@@ -500,7 +507,7 @@ function drawStep(keepTime){
   else if(a.kind==='link')body=`<div class="card side" style="margin-top:18px"><p>${esc(a.note||'Opens in a new tab. Your timer keeps running here; come back when you are done.')}</p>${okUrl(a.url)?`<a class="btn main" href="${esc(a.url)}" target="_blank" rel="noopener">Open lesson</a>`:'<p class="muted">Add the link in Library.</p>'}</div>`;
   else if(a.kind==='breath')body=`<div class="breath" aria-live="polite"><i id="bc"></i><span id="bt">Get comfortable</span></div>${a.note?`<p class="small">${esc(a.note)}</p>`:''}`;
   else if(a.kind==='journal')body=`<p class="cue" id="cue"></p><textarea id="dump" placeholder="Write anything. Messy is fine." aria-label="Journal">${esc(r.dump)}</textarea>`;
-  else if(a.kind==='sound')body=`<div class="ripple" aria-hidden="true"></div><p class="cue">Let the sound wash over you. Eyes closed if you like.</p>`;
+  else if(a.kind==='sound')body=`<div class="ripples" aria-hidden="true"><i></i><i></i><i></i></div><p class="cue">Let the sound wash over you. Eyes closed if you like.</p><p class="small">Playing: ${SOUNDS[stepSound(a)]||'Singing bowls'}. Turn your volume up a little.</p>`;
   else body=`<p class="cue" id="cue" aria-live="polite"></p><p class="next" id="nx"></p>`;
   const nextA=r.items[r.i+1];
   const ytm=!IOS&&r.sound.startsWith('yt:')&&a.kind!=='video'?byId(r.sound.slice(3)):null;
@@ -537,7 +544,7 @@ function breathe(a,k){const pat=BREATHS[a.pattern]||BREATHS.exhale,[txt,sec]=pat
   c.style.transitionDuration=sec+'s';if(!hold)c.style.transform=inh?(txt.startsWith('Sip')?'scale(1)':'scale(.9)'):'scale(.45)';
   t.textContent=txt;bT=setTimeout(()=>breathe(a,k+1),sec*1000)}
 function advance(){const r=ui.run;if(!r)return;r.done.push(r.items[r.i].id);chime();if(r.i+1<r.items.length){r.i++;r.paused=false;drawStep();scrollTo(0,0)}else finishRun()}
-function finishRun(){const r=ui.run;stopTimers();setBg('off');const rec=r.rec;rec.end=Date.now();rec.done=r.done;rec.moved=r.done.some(id=>MOVING.includes(byId(id)?.type));if(r.dump.trim())rec.dump=r.dump.trim();ui.run=null;
+function finishRun(){const r=ui.run;stopTimers();setBg('off');try{keep&&keep.pause()}catch(e){}const rec=r.rec;rec.end=Date.now();rec.done=r.done;rec.moved=r.done.some(id=>MOVING.includes(byId(id)?.type));if(r.dump.trim())rec.dump=r.dump.trim();ui.run=null;
   if(r.mode==='evening'){saveMorning(rec);ui.view='edone';ui.time=null;ui.feel=null;ui.note='';ui.showNote=false;scrollTo(0,0);return render()}
   ui.check={rec,after:null,bed:null,sleep:null,stress:[],stressNote:'',x:{}};scrollTo(0,0);render()}
 
