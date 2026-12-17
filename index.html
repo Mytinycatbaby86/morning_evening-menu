@@ -53,7 +53,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .row.end{justify-content:space-between}
 .muted{color:var(--soft);font-size:15px}
 .small{font-size:13px;color:var(--soft)}
-textarea,input[type=text],input[type=url],input[type=number],select{font:inherit;font-size:16px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:2px;background:rgba(255,255,255,.85);color:var(--ink)}
+textarea,input[type=text],input[type=search],input[type=url],input[type=number],select{font:inherit;font-size:16px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:2px;background:rgba(255,255,255,.85);color:var(--ink)}
 textarea{min-height:96px;resize:vertical}
 label.f,p.f{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);margin:20px 0 8px}
 .routine{background:var(--card);border-radius:3px;padding:22px;margin-bottom:16px}
@@ -127,7 +127,7 @@ h1{font-weight:400;font-size:23px;letter-spacing:.12em;text-shadow:0 0 2px rgba(
 .btn.main{background:#fff;border-color:#fff}
 .chip{border-radius:0;border-color:rgba(79,97,118,.45);font-size:14px;font-weight:400;min-height:42px;padding:0 14px;background:rgba(255,255,255,.6)}
 .chip[aria-pressed=true]{box-shadow:none;border-color:var(--ink)}
-textarea,input[type=text],input[type=url],input[type=number],select{border:0;border-radius:0;background:rgba(255,255,255,.92);font-weight:300}
+textarea,input[type=text],input[type=search],input[type=url],input[type=number],select{border:0;border-radius:0;background:rgba(255,255,255,.92);font-weight:300}
 .card,.routine,.fav{border-radius:4px}
 .ins{border-left-color:var(--ink);font-size:14px}
 .viz{border-radius:0;font-weight:500;font-size:10px;letter-spacing:.2em;background:rgba(255,255,255,.85);color:var(--ink)}
@@ -404,6 +404,7 @@ const ytId=s=>{s=String(s||'').trim();const m=s.match(/(?:v=|youtu\.be\/|embed\/
 const ytOrigin=/^https?:/.test(location.origin)?'&origin='+encodeURIComponent(location.origin):'';
 const ytSrc=(id,extra='')=>'https://www.youtube.com/embed/'+encodeURIComponent(id)+'?rel=0&playsinline=1&iv_load_policy=3&autoplay=1&enablejsapi=1'+ytOrigin+extra;
 const SBX='allow-scripts allow-same-origin allow-presentation';
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const ytWatch=id=>'https://www.youtube.com/watch?v='+encodeURIComponent(id);
 
 /* ---------- rendering ---------- */
@@ -445,16 +446,23 @@ function vMorning(){
   ${favs.length?`<div class="sec"><h2>Saved routines</h2></div><div class="favs">${favs.map((f,i)=>{const it=f.items.map(byId).filter(Boolean);return `<button class="fav" data-a="begin-fav" data-v="${esc(f.id)}"><span>${esc(f.name)}<br><span class="small">${it.map(a=>esc(a.name)).join(' · ')}</span></span><span class="small">${mins(it)} min</span></button>`}).join('')}</div>`:''}`;
 }
 
+function pickList(){
+  const F=ui.feel,q=(ui.q||'').trim().toLowerCase();
+  let list=acts(ui.mode);
+  if(q)list=list.filter(a=>[a.name,TYPES[a.type],a.by,...(a.feels||[]).map(f=>FN[f])].join(' ').toLowerCase().includes(q));
+  else if(F&&!ui.showAll)list=list.filter(a=>(a.feels||[]).includes(F));
+  list=list.slice().sort((a,b)=>(+a.min)-(+b.min));
+  return list.map(a=>{const n=ui.pick.indexOf(a.id);return `<button class="pick" data-a="pick" data-v="${esc(a.id)}" aria-pressed="${n>=0}"><span class="circ">${n>=0?n+1:''}</span><span class="t">${esc(a.name)}<small>${esc(TYPES[a.type]||'')} · ${+a.min} min</small></span></button>`}).join('')||`<p class="muted">${q?'Nothing matches that. Try another word.':'Nothing here yet. Add activities in Library.'}</p>`;
+}
 function vBuild(){
   const F=ui.feel,T=ui.time||20;
-  let list=acts(ui.mode);if(F&&!ui.showAll)list=list.filter(a=>(a.feels||[]).includes(F));
-  list=list.slice().sort((a,b)=>(+a.min)-(+b.min));
   const picked=ui.pick.map(byId).filter(Boolean),tot=mins(picked);
   return `<header><p class="date">Create a routine</p><h1>Your mix</h1></header>
   <section class="card">
     <div class="row end"><p class="q" style="margin:0">${F?esc(FN[F])+' · ':''}${tot} of ${T} min</p><button class="link" data-a="showall">${ui.showAll||!F?'':'Show everything'}${ui.showAll&&F?'Only what fits':''}</button></div>
     <div class="bar"><i style="width:${Math.min(100,tot/T*100)}%"></i></div>
-    <div style="margin-top:14px">${list.map(a=>{const n=ui.pick.indexOf(a.id);return `<button class="pick" data-a="pick" data-v="${esc(a.id)}" aria-pressed="${n>=0}"><span class="circ">${n>=0?n+1:''}</span><span class="t">${esc(a.name)}<small>${esc(TYPES[a.type]||'')} · ${+a.min} min</small></span></button>`}).join('')||'<p class="muted">Nothing here yet. Add activities in Library.</p>'}</div>
+    <input id="bq" type="search" placeholder="Search activities: yoga, breathing, tapping…" value="${esc(ui.q||'')}" aria-label="Search activities" style="margin-top:16px" autocomplete="off">
+    <div id="picklist" style="margin-top:8px">${pickList()}</div>
   </section>
   <section class="card side">
     <label class="f" for="snd" style="margin-top:0">Background sound</label>
@@ -464,7 +472,7 @@ function vBuild(){
     <div class="row" style="margin-top:24px"><button class="btn main" data-a="begin-build" ${picked.length?'':'disabled'}>Begin</button><button class="btn" data-a="save-build" ${picked.length?'':'disabled'}>Save only</button><button class="link" data-a="home">Back</button></div>
   </section>`;
 }
-const soundOpts=sel=>Object.entries(SOUNDS).map(([k,l])=>`<option value="${k}" ${sel===k?'selected':''}>${l}</option>`).join('')+(music().length?`<optgroup label="Your music (YouTube)">${music().map(m=>`<option value="yt:${esc(m.id)}" ${sel==='yt:'+m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</optgroup>`:'');
+const soundOpts=sel=>Object.entries(SOUNDS).map(([k,l])=>`<option value="${k}" ${sel===k?'selected':''}>${l}</option>`).join('')+(music().length&&!IOS?`<optgroup label="Your music (YouTube)">${music().map(m=>`<option value="yt:${esc(m.id)}" ${sel==='yt:'+m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</optgroup>`:'');
 
 /* ---------- runner ---------- */
 let tick=0,bT=0;
@@ -477,21 +485,21 @@ function startRun(name,items,sound){
   ui.run.rec={id:(mode==='evening'?'e':'m')+Date.now(),mode,date:todayKey(),start:Date.now(),time:ui.time,before:ui.feel,note:ui.note,items:items.map(a=>a.id),types:[...new Set(items.map(a=>a.type))]};
   scrollTo(0,0);render();
 }
-function stepSound(a){const r=ui.run;if(a.kind==='video')return'off';if(a.kind==='sound')return'bowls';return r.sound.startsWith('yt:')?'off':r.sound}
+function stepSound(a){const r=ui.run;if(a.kind==='video')return'off';if(a.kind==='sound')return'bowls';return r.sound.startsWith('yt:')?(IOS?'pad':'off'):r.sound}
 function drawStep(keepTime){
   const r=ui.run,a=r.items[r.i];stopTimers();
   if(!keepTime){r.left=Math.max(1,Math.round(+a.min*60));r.total=r.left}
   r.total=r.total||r.left;
   let body='';
-  if(a.kind==='video'){const id=ytId(a.yt);body=id&&!embedsBlocked?`<div class="vid"><iframe src="${ytSrc(id)}" title="${esc(a.name)}" sandbox="${SBX}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><details class="small" style="margin-top:8px;text-align:left"><summary>Video not playing?</summary><p>YouTube sometimes asks you to sign in. Signing in can't work inside the app, and the buttons in the video are switched off so it can't pull you into YouTube. Your timer keeps running. Try Next, or open just this one video:</p><a class="btn" href="${ytWatch(id)}" target="_blank" rel="noopener">Open only this video</a></details>`:`<div class="card side" style="margin-top:18px"><p>This page can't play videos inside it on this device, so this one opens in a new tab. Your timer keeps running here.</p>${id?`<a class="btn main" href="${ytWatch(id)}" target="_blank" rel="noopener">Open video</a>`:'<p class="muted">Add the video link in Library.</p>'}</div>`}
+  if(a.kind==='video'){const id=ytId(a.yt);body=id&&IOS?`<div class="card side" style="margin-top:18px"><p>Tap to play this one video. Your timer keeps running here; come back when it ends.</p><a class="btn main" href="${ytWatch(id)}" target="_blank" rel="noopener">Play video</a></div>`:id&&!embedsBlocked?`<div class="vid"><iframe src="${ytSrc(id)}" title="${esc(a.name)}" sandbox="${SBX}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><details class="small" style="margin-top:8px;text-align:left"><summary>Video not playing?</summary><p>YouTube sometimes asks you to sign in. Signing in can't work inside the app, and the buttons in the video are switched off so it can't pull you into YouTube. Your timer keeps running. Try Next, or open just this one video:</p><a class="btn" href="${ytWatch(id)}" target="_blank" rel="noopener">Open only this video</a></details>`:`<div class="card side" style="margin-top:18px"><p>This page can't play videos inside it on this device, so this one opens in a new tab. Your timer keeps running here.</p>${id?`<a class="btn main" href="${ytWatch(id)}" target="_blank" rel="noopener">Open video</a>`:'<p class="muted">Add the video link in Library.</p>'}</div>`}
   else if(a.kind==='link')body=`<div class="card side" style="margin-top:18px"><p>${esc(a.note||'Opens in a new tab. Your timer keeps running here; come back when you are done.')}</p>${okUrl(a.url)?`<a class="btn main" href="${esc(a.url)}" target="_blank" rel="noopener">Open lesson</a>`:'<p class="muted">Add the link in Library.</p>'}</div>`;
   else if(a.kind==='breath')body=`<div class="breath" aria-live="polite"><i id="bc"></i><span id="bt">Get comfortable</span></div>${a.note?`<p class="small">${esc(a.note)}</p>`:''}`;
   else if(a.kind==='journal')body=`<p class="cue" id="cue"></p><textarea id="dump" placeholder="Write anything. Messy is fine." aria-label="Journal">${esc(r.dump)}</textarea>`;
   else if(a.kind==='sound')body=`<div class="ripple" aria-hidden="true"></div><p class="cue">Let the sound wash over you. Eyes closed if you like.</p>`;
   else body=`<p class="cue" id="cue" aria-live="polite"></p><p class="next" id="nx"></p>`;
   const nextA=r.items[r.i+1];
-  const ytm=r.sound.startsWith('yt:')&&a.kind!=='video'?byId(r.sound.slice(3)):null;
-  const mini=ytm&&ytId(ytm.yt)?(embedsBlocked?`<p class="small" style="margin-top:14px"><a href="${ytWatch(ytId(ytm.yt))}" target="_blank" rel="noopener">Play ${esc(ytm.name)} in a new tab</a></p>`:`<div class="mini"><iframe src="${ytSrc(ytId(ytm.yt),'&loop=1&playlist='+encodeURIComponent(ytId(ytm.yt)))}" title="Music" sandbox="${SBX}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`):'';
+  const ytm=!IOS&&r.sound.startsWith('yt:')&&a.kind!=='video'?byId(r.sound.slice(3)):null;
+  const mini=ytm&&ytId(ytm.yt)?(embedsBlocked||IOS?`<p class="small" style="margin-top:14px"><a href="${ytWatch(ytId(ytm.yt))}" target="_blank" rel="noopener">Play ${esc(ytm.name)} in a new tab</a></p>`:`<div class="mini"><iframe src="${ytSrc(ytId(ytm.yt),'&loop=1&playlist='+encodeURIComponent(ytId(ytm.yt)))}" title="Music" sandbox="${SBX}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`):'';
   const big=a.kind==='video'||a.kind==='journal';
   app.innerHTML=`<section class="run card" style="margin-top:-30px">
     <p class="step">${esc(r.name)} · ${r.i+1} of ${r.items.length}</p>
@@ -688,10 +696,10 @@ document.addEventListener('click',e=>{
     case a==='feel':ui.feel=v;ui.view=null;ui._scroll=!!ui.time;render();break;
     case a==='shownote':ui.showNote=true;render();setTimeout(()=>$('#note')?.focus(),30);break;
     case a==='begin-sug':{const s=sug();if(s)startRun(s.name,s.items,s.sound==='off'?'off':s.sound);break}
-    case a==='edit-sug':{const s=sug();ui.pick=s?s.items.map(x=>x.id):[];ui.sound=s?.sound||SOUND_FOR[ui.feel]||'pad';ui.view='build';scrollTo(0,0);render();break}
-    case a==='build':ui.pick=[];ui.sound=SOUND_FOR[ui.feel]||'pad';ui.view='build';scrollTo(0,0);render();break;
+    case a==='edit-sug':{ui.q='';const s=sug();ui.pick=s?s.items.map(x=>x.id):[];ui.sound=s?.sound||SOUND_FOR[ui.feel]||'pad';ui.view='build';scrollTo(0,0);render();break}
+    case a==='build':ui.pick=[];ui.q='';ui.sound=SOUND_FOR[ui.feel]||'pad';ui.view='build';scrollTo(0,0);render();break;
     case a==='showall':ui.showAll=!ui.showAll;render();break;
-    case a==='pick':{const i=ui.pick.indexOf(v);i<0?ui.pick.push(v):ui.pick.splice(i,1);const y=scrollY;render();scrollTo(0,y);break}
+    case a==='pick':{const i=ui.pick.indexOf(v);i<0?ui.pick.push(v):ui.pick.splice(i,1);const pl=$('#picklist');if(pl){pl.innerHTML=pickList();const picked=ui.pick.map(byId).filter(Boolean),tot=mins(picked),T=ui.time||20;const q=document.querySelector('#app .q');if(q)q.textContent=(ui.feel?FN[ui.feel]+' · ':'')+tot+' of '+T+' min';const bi=document.querySelector('#app .bar i');if(bi)bi.style.width=Math.min(100,tot/T*100)+'%';document.querySelectorAll('[data-a=begin-build],[data-a=save-build]').forEach(x=>x.disabled=!picked.length)}else render();break}
     case a==='begin-build'||a==='save-build':{const nm=($('#favname')?.value||'').trim();ui.sound=$('#snd')?.value||ui.sound;
       if(nm||a==='save-build'){S.favs.push({id:'f'+Date.now(),name:nm||'My routine',items:[...ui.pick],sound:ui.sound,mode:ui.mode||'morning'});savePrefs();toast('Saved to favorites')}
       ui.favName='';if(a==='begin-build')startRun(nm||'Your mix',ui.pick.map(byId),ui.sound);else{ui.view=null;render()}break}
@@ -736,6 +744,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='worthy'){const u=t.value.trim();if(u&&!okUrl(u)){toast('Links need to start with https://');return}S.settings.worthy=u;savePrefs();toast('Saved')}});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='note')ui.note=t.value;
+  if(t.id==='bq'){ui.q=t.value;const pl=$('#picklist');if(pl)pl.innerHTML=pickList()}
   if(t.id==='favname')ui.favName=t.value;
   if(t.id==='dump'&&ui.run)ui.run.dump=t.value;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
