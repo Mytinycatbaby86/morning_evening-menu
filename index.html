@@ -427,7 +427,7 @@ function vMorning(){
     ${chips(TIMES.map(t=>[t,t===60?'1 hour':t+' min']),ui.time,'time')}
     <p class="q">How am I feeling?</p>
     ${chips(FEELS.map(f=>[f[0],f[1]]),ui.feel,'feel')}
-    ${ui.showNote||ui.note?`<label class="f" for="note">${ev?'Anything to note?':'Anything to note? Sleep, body, mood'}</label><textarea id="note" placeholder="${ev?'Long day, sore neck…':'Slept badly, sore back…'}">${esc(ui.note)}</textarea>`:`<button class="link" data-a="shownote">${ev?'Add a note':'Add a note (sleep, anything)'}</button>`}
+    ${ui.showNote||ui.note?`<label class="f" for="note">${ev?'Anything to note?':'Anything to note? Sleep, body, mood'}</label><textarea id="note" placeholder="${ev?'Long day, sore neck…':'Slept badly, sore back…'}">${esc(ui.note)}</textarea>`:`<button class="btn" data-a="shownote" style="margin-top:4px">${ev?'Add a note':'Add a note (sleep, anything)'}</button>`}
   </section>
   <div id="sugs">${ui.time&&ui.feel?`
     <div class="sec"><h2>Pick one</h2><p>${esc(FN[ui.feel])}, ${ui.time===60?'1 hour':ui.time+' minutes'}</p></div>
