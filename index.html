@@ -153,6 +153,15 @@ body[data-mode=evening] .grain{opacity:.42}
 body[data-mode=evening]{--card:rgba(246,248,251,.6);--side:rgba(246,248,251,.48)}
 .chip{background:rgba(255,255,255,.45)}
 nav.tabs a{background:rgba(255,255,255,.62)}
+
+/* clearer white text */
+h1,.date,.sub,.sec h2,.sec p,.hint{text-shadow:0 0 1px rgba(40,56,78,.75),0 0 3px rgba(40,56,78,.55),0 1px 16px rgba(40,56,78,.7)}
+.sub,.sec p,.hint,.date{font-weight:400}
+.hint{font-size:15px}
+
+:root{--g1:#9db1c8;--g2:#afc2d1;--g3:#b9cad7;--g4:#c4d1dc}
+body[data-mode=evening]{--g4:#b2bdca}
+h1,.date,.sub,.sec h2,.sec p,.hint{text-shadow:0 0 1px rgba(35,50,72,.85),0 0 4px rgba(35,50,72,.5),0 1px 14px rgba(35,50,72,.6)}
 </style>
 </head>
 <body>
@@ -181,7 +190,7 @@ function draw(t){
     const x=(b.x+sw*.025)*W,y=(b.y+sw2*.018)*H,r=b.r*m*(1+.06*sw2);
     cx.save();cx.translate(x,y);cx.rotate(b.a+sw*.12);cx.scale(b.sx,1);
     const g=cx.createRadialGradient(0,0,0,0,0,r);
-    if(b.k==='l'){g.addColorStop(0,dk?'rgba(225,232,245,.16)':'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');cx.globalCompositeOperation='lighter'}
+    if(b.k==='l'){g.addColorStop(0,dk?'rgba(225,232,245,.16)':'rgba(255,255,255,.32)');g.addColorStop(1,'rgba(255,255,255,0)');cx.globalCompositeOperation='lighter'}
     else{g.addColorStop(0,dk?'rgba(30,40,58,.26)':'rgba(70,92,120,.15)');g.addColorStop(.6,dk?'rgba(30,40,58,.11)':'rgba(70,92,120,.06)');g.addColorStop(1,'rgba(70,92,120,0)');cx.globalCompositeOperation='source-over'}
     cx.fillStyle=g;cx.beginPath();cx.arc(0,0,r,0,6.283);cx.fill();cx.restore();
   }
