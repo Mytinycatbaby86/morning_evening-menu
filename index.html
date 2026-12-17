@@ -179,6 +179,14 @@ body[data-mode=evening] :is(h1,.date,.sub,.sec h2,.sec p,.hint){text-shadow:0 1p
 
 /* pure white text: tight shadow, no blue halo */
 h1,.date,.sub,.sec h2,.sec p,.hint{color:#fff;opacity:1;-webkit-font-smoothing:antialiased;text-shadow:0 1px 2px rgba(30,45,70,.4),0 0 1px rgba(30,45,70,.35)}
+
+/* pull-down color + tab bar backing */
+html{background:#a2b3c8;overscroll-behavior-y:none}
+body{overscroll-behavior-y:none}
+nav.tabs{background:linear-gradient(to bottom,rgba(0,0,0,0),var(--g4) 32%)}
+nav.tabs a{background:rgba(255,255,255,.8)}
+.hint{margin:26px 0 0}
+header{margin-bottom:40px}
 </style>
 </head>
 <body>
@@ -401,7 +409,7 @@ function render(){
   const r=ui.run?'run':ui.check?'check':route();
   const md=ui.run?ui.run.mode:(r==='evening'||(ui.view==='edone'&&r==='evening'))?'evening':'morning';
   if(r==='morning'||r==='evening'){if(ui.mode&&ui.mode!==r){ui.time=null;ui.feel=null;ui.view=null}ui.mode=r}
-  if(document.body.dataset.mode!==md){document.body.dataset.mode=md;draw(performance.now()/1000)}
+  if(document.body.dataset.mode!==md){document.body.dataset.mode=md;const top=md==='evening'?'#5d6d84':'#a2b3c8';document.documentElement.style.background=top;document.querySelector('meta[name=theme-color]')?.setAttribute('content',top);draw(performance.now()/1000)}
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.r===r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('#tabs').hidden=r==='run';const tb=document.querySelector('#tabs a[data-r="'+(ui.check?'morning':r)+'"]');if(tb&&r==='check')tb.setAttribute('aria-current','page');
   const w=S.settings.worthy;$('#viz').hidden=!(r==='morning'||r==='evening')||!!ui.view;$('#viz').textContent=r==='evening'?'Let it go first?':'Visualize first?';$('#viz').href=okUrl(w)?w:'#library';
