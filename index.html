@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning menu</title>
+<meta name="claude:search" content="A gentle morning routine menu. You say how much time you have and how you feel, then pick one of a few suggested routines, build your own, or tap a saved favorite, and the routine runs on the page with guided breathing, movement cues, journaling prompts, videos and soft sound. A short check-in afterwards feeds an insights page, and there is a breakfast menu. Soft dappled leaf shadows drift over a warm plaster wall.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Morning">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#a2b3c8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--ink:#34465a;--soft:#5f7186;--card:rgba(255,255,255,.74);--side:rgba(255,255,255,.56);
+--pale:#dce7ef;--sage:#a5b7c4;--line:rgba(120,145,168,.45);--deep:#3b4d63;
+--g1:#a2b3c8;--g2:#b8cad5;--g3:#cadae2;--g4:#edf2f5}
+body[data-mode=evening]{--ink:#323d4c;--soft:#58667a;--card:rgba(244,246,249,.76);--side:rgba(244,246,249,.58);--pale:#d3d9e0;--sage:#99a3ad;--line:rgba(104,120,144,.45);--g1:#5d6d84;--g2:#7f8c9c;--g3:#aebdcf;--g4:#d3d9e0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;min-height:100vh;background:linear-gradient(180deg,var(--g1) 0%,var(--g2) 30%,var(--g3) 58%,var(--g4) 100%) fixed;transition:background .8s}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.28;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .55 0 0 0 0 .6 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{max-width:540px;margin:0 auto;padding:88px 18px 150px}
+.viz{position:absolute;top:16px;right:16px;z-index:5;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--deep);text-decoration:none;padding:9px 12px;border-radius:2px;background:rgba(255,255,255,.62)}
+.viz:focus-visible{outline:2px solid #fff;outline-offset:2px}
+header{text-align:center;margin-bottom:52px}
+.date{color:#fff;font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin:0 0 14px;text-shadow:0 1px 8px rgba(50,70,95,.25)}
+h1{font-weight:300;font-size:clamp(28px,7.4vw,38px);letter-spacing:.14em;text-transform:uppercase;line-height:1.2;margin:0;color:#fff;text-shadow:0 2px 16px rgba(50,70,95,.25)}
+.sub{color:#fff;font-size:15px;margin:12px 0 0;text-shadow:0 1px 8px rgba(50,70,95,.3)}
+h2{font-weight:400;font-size:12px;letter-spacing:.2em;text-transform:uppercase;line-height:1.4;margin:0 0 10px;color:var(--deep)}
+h3{font-weight:400;font-size:18px;margin:0 0 4px}
+p{margin:0 0 12px}
+.card{background:var(--card);border-radius:3px;padding:26px 22px;margin-bottom:22px}
+.side{background:var(--side)}
+.q{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.q+.chips{margin-bottom:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:2px;background:rgba(255,255,255,.75);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pale);border-color:var(--sage);box-shadow:inset 0 0 0 1px var(--sage)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+.btn{font:inherit;font-size:11px;letter-spacing:.2em;text-transform:uppercase;min-height:46px;padding:0 22px;border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.main{background:#fff;border-color:#fff;box-shadow:0 1px 10px rgba(60,80,105,.08)}
+.btn:disabled{opacity:.45}
+.btn.wide{width:100%}
+.link{font:inherit;font-size:14px;background:none;border:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line);cursor:pointer;padding:10px 4px;min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.row.end{justify-content:space-between}
+.muted{color:var(--soft);font-size:15px}
+.small{font-size:13px;color:var(--soft)}
+textarea,input[type=text],input[type=url],input[type=number],select{font:inherit;font-size:16px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:2px;background:rgba(255,255,255,.85);color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+label.f,p.f{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--soft);margin:20px 0 8px}
+.routine{background:var(--card);border-radius:3px;padding:22px;margin-bottom:16px}
+.routine ol{list-style:none;padding:0;margin:12px 0 18px;display:grid}
+.routine li{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:9px 0;border-top:1px solid var(--line)}
+.routine li span:last-child{color:var(--soft);white-space:nowrap;font-size:13px}
+.routine .h{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--deep)}
+.sec{margin:52px 0 18px;text-align:center}
+.sec h2{color:#fff;font-size:13px;text-shadow:0 1px 10px rgba(50,70,95,.3)}
+.sec p{color:var(--deep);font-size:14px;margin:0}
+.hint{text-align:center;font-size:14px;color:var(--deep);margin:40px 0}
+.favs{display:grid;gap:10px}
+.fav{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--side);border-radius:3px;padding:14px 18px;border:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;width:100%;min-height:56px}
+.pick{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:13px 2px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.pick:first-child{border-top:0}
+.pick .t{flex:1}
+.pick .t small{display:block;color:var(--soft);font-size:13px}
+.circ{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--sage);display:grid;place-items:center;font-size:12px;color:transparent;background:rgba(255,255,255,.6)}
+.pick[aria-pressed=true] .circ{background:var(--pale);color:var(--ink)}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.7);overflow:hidden;margin:8px 0 2px}
+.bar i{display:block;height:100%;background:var(--sage)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;gap:6px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.66)}
+nav.tabs a{flex:0 1 104px;text-align:center;color:var(--soft);text-decoration:none;font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:13px 2px;border:1px solid transparent;border-radius:2px}
+nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--line);background:rgba(255,255,255,.7)}
+.run{text-align:center}
+.run .step{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);margin:0 0 10px}
+.run h3{font-size:22px;font-weight:300}
+.ring{width:170px;height:170px;margin:22px auto 8px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3}
+.ring .tr{stroke:rgba(255,255,255,.8)}
+.ring .pr{stroke:var(--sage);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-weight:300;font-size:36px;letter-spacing:.04em}
+.cue{font-size:20px;line-height:1.4;min-height:3em;margin:18px auto 6px;max-width:420px;font-weight:300}
+.next{font-size:13px;color:var(--soft);min-height:1.5em}
+.breath{width:190px;height:190px;margin:26px auto 10px;display:grid;place-items:center;position:relative}
+.breath i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9) 0,var(--pale) 60%,var(--sage) 130%);border:1px solid rgba(255,255,255,.9);transform:scale(.45);transition:transform 4s ease-in-out}
+.breath span{position:relative;font-size:18px;font-weight:300}
+.vid{position:relative;width:100%;aspect-ratio:16/9;background:#26303b;border-radius:2px;overflow:hidden;margin:18px 0 6px}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ripple{width:160px;height:160px;margin:26px auto;border-radius:50%;border:1px solid var(--sage);animation:rip 7s ease-out infinite}
+@keyframes rip{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.15);opacity:.15}}
+.ctl{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:26px}
+.mini{width:220px;aspect-ratio:16/9;margin:14px auto 0;border-radius:2px;overflow:hidden;background:#26303b}
+.mini iframe{width:100%;height:100%;border:0}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(40,50,65,.3);display:grid;place-items:end center}
+.sheet>div{width:100%;max-width:540px;max-height:88vh;overflow:auto;background:#f8fafb;border-radius:4px 4px 0 0;padding:26px 22px calc(26px + env(safe-area-inset-bottom))}
+.ins{border-left:1px solid var(--sage);padding:2px 0 2px 16px;margin:0 0 20px;font-size:16px}
+.ins small{display:block;color:var(--soft);font-size:13px;margin-top:4px}
+.food{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:13px 0;border-top:1px solid var(--line)}
+.food .p{font-size:13px;color:var(--soft);white-space:nowrap}
+.food small{grid-column:1/-1;color:var(--soft);font-size:13px}
+.lib{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:13px 2px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.lib .t{flex:1}.lib .t small{display:block;color:var(--soft);font-size:13px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#fff;padding:12px 18px;border-radius:2px;font-size:14px;z-index:30;box-shadow:0 4px 20px rgba(50,70,95,.15)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft);font-size:14px}
+@media(prefers-reduced-motion:reduce){.ripple{animation:none}.breath i,.ring .pr{transition:none}body{transition:none}}
+@media(max-width:420px){.card,.routine{padding:22px 18px}main{padding-top:80px}nav.tabs{gap:2px}nav.tabs a{letter-spacing:.08em}}
+/* Goal Coach cohesion */
+:root{--ink:#4f6176;--soft:#66788c;--deep:#4f6176;--line:rgba(79,97,118,.22);--card:rgba(255,255,255,.8);--side:rgba(255,255,255,.66)}
+body[data-mode=evening]{--ink:#475365;--soft:#5f6b7d;--deep:#475365;--line:rgba(71,83,101,.24);--card:rgba(248,250,252,.8);--side:rgba(248,250,252,.66)}
+body{font:300 15px/1.55 "Hanken Grotesk","Helvetica Neue",system-ui,sans-serif;letter-spacing:.02em;-webkit-font-smoothing:antialiased}
+main{max-width:470px;padding-left:24px;padding-right:24px}
+h1{font-weight:400;font-size:23px;letter-spacing:.12em;text-shadow:0 0 2px rgba(55,75,100,.5),0 1px 22px rgba(55,75,100,.7)}
+.date,.sub,.sec h2{text-shadow:0 0 2px rgba(55,75,100,.45),0 1px 14px rgba(55,75,100,.6)}
+.sec h2{font-size:16px;font-weight:400;letter-spacing:.14em}
+.sec p,.hint{color:#fff;text-shadow:0 0 2px rgba(55,75,100,.45),0 1px 12px rgba(55,75,100,.6)}
+.card h2,.routine .h,.q,label.f,p.f{font-size:10px;font-weight:500;letter-spacing:.24em;color:var(--ink)}
+.q{border-bottom:0;padding-bottom:0}
+.btn{border-radius:0;border-color:var(--ink);background:rgba(255,255,255,.6);font-weight:500;font-size:11px}
+.btn.main{background:#fff;border-color:#fff}
+.chip{border-radius:0;border-color:rgba(79,97,118,.45);font-size:14px;font-weight:400;min-height:42px;padding:0 14px;background:rgba(255,255,255,.6)}
+.chip[aria-pressed=true]{box-shadow:none;border-color:var(--ink)}
+textarea,input[type=text],input[type=url],input[type=number],select{border:0;border-radius:0;background:rgba(255,255,255,.92);font-weight:300}
+.card,.routine,.fav{border-radius:4px}
+.ins{border-left-color:var(--ink);font-size:14px}
+.viz{border-radius:0;font-weight:500;font-size:10px;letter-spacing:.2em;background:rgba(255,255,255,.85);color:var(--ink)}
+nav.tabs{background:transparent;gap:6px}
+nav.tabs a{background:rgba(255,255,255,.78);color:var(--ink);font-weight:500;letter-spacing:.18em;border:0;border-radius:0;padding:12px 2px}
+nav.tabs a[aria-current=page]{background:#fff;box-shadow:inset 0 -2px 0 var(--ink)}
+.run h3{font-weight:400;letter-spacing:.06em}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<a id="viz" class="viz" href="#library">Visualize first?</a>
+<main id="app"><header><p class="date">&nbsp;</p><h1>Good morning</h1></header></main>
+<nav class="tabs" id="tabs" aria-label="Sections">
+<a href="#morning" data-r="morning">Morning</a><a href="#evening" data-r="evening">Evening</a><a href="#insights" data-r="insights">Insights</a><a href="#breakfast" data-r="breakfast">Breakfast</a><a href="#library" data-r="library">Library</a>
+</nav>
+<div id="sheet" class="sheet" hidden></div>
+<script>
+{
+/* ---------- background: drifting dappled leaf light ---------- */
+const cv=document.getElementById('bg'),cx=cv.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dark=()=>document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+let W=0,H=0;const blobs=[];
+const rs=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
+for(let i=0;i<34;i++)blobs.push({x:rs(),y:rs(),r:.05+rs()*.11,sx:.7+rs()*.9,a:rs()*6.28,p:rs()*6.28,s:.12+rs()*.25,k:i%3===0?'l':'s'});
+function size(){const q=.34;W=cv.width=Math.ceil(innerWidth*q);H=cv.height=Math.ceil(innerHeight*q)}
+function draw(t){
+  cx.clearRect(0,0,W,H);const m=Math.max(W,H),dk=document.body.dataset.mode==='evening';
+  for(const b of blobs){
+    const sw=Math.sin(t*b.s+b.p),sw2=Math.cos(t*b.s*.7+b.p);
+    const x=(b.x+sw*.025)*W,y=(b.y+sw2*.018)*H,r=b.r*m*(1+.06*sw2);
+    cx.save();cx.translate(x,y);cx.rotate(b.a+sw*.12);cx.scale(b.sx,1);
+    const g=cx.createRadialGradient(0,0,0,0,0,r);
+    if(b.k==='l'){g.addColorStop(0,dk?'rgba(225,232,245,.16)':'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');cx.globalCompositeOperation='lighter'}
+    else{g.addColorStop(0,dk?'rgba(30,40,58,.26)':'rgba(70,92,120,.15)');g.addColorStop(.6,dk?'rgba(30,40,58,.11)':'rgba(70,92,120,.06)');g.addColorStop(1,'rgba(70,92,120,0)');cx.globalCompositeOperation='source-over'}
+    cx.fillStyle=g;cx.beginPath();cx.arc(0,0,r,0,6.283);cx.fill();cx.restore();
+  }
+}
+size();addEventListener('resize',()=>{size();draw(performance.now()/1000)});
+let lastF=0;
+function loop(ts){if(document.hidden)return;if(ts-lastF>66){draw(ts/1000);lastF=ts}requestAnimationFrame(loop)}
+draw(1);if(!still)requestAnimationFrame(loop);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!still)requestAnimationFrame(loop)});
+
+/* ---------- helpers & constants ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okUrl=u=>/^https:\/\//i.test(u||'');
+const FEELS=[['stressed','Stressed',1],['anxious','Anxious',1],['low','Low',1],['tired','Tired',2],['foggy','Foggy',2],['okay','Okay',3],['calm','Calm',4],['energized','Energized',4]];
+const VAL=Object.fromEntries(FEELS.map(f=>[f[0],f[2]])),FN=Object.fromEntries(FEELS.map(f=>[f[0],f[1]]));
+const TIMES=[5,10,20,30,45,60];
+const TYPES={breath:'Breathing',tapping:'Tapping',rest:'Deep rest',sound:'Sound bath',qigong:'Qigong',yoga:'Yoga',mobility:'Mobility',move:'Movement',stretch:'Stretching',light:'Daylight and water',journal:'Journaling',brain:'Brain warm-up',dim:'Dim the lights',shutdown:'Work shutdown',prep:'Set up tomorrow',body:'Warm shower or bath',quiet:'Quiet time',worry:'Worry parking'};
+const CAT={breath:'calm',tapping:'calm',rest:'calm',sound:'calm',qigong:'move',yoga:'move',mobility:'move',move:'move',stretch:'move',light:'light',journal:'mind',brain:'mind',dim:'cue',shutdown:'cue',prep:'cue',body:'calm',quiet:'calm',worry:'mind'};
+const MOVING=['qigong','yoga','mobility','move','stretch','light'];
+const KINDS={video:'YouTube video',link:'Link (opens in a new tab)',cues:'Timed steps',breath:'Breathing guide',journal:'Journal prompts',sound:'Sound bath'};
+const SOUNDS={off:'No sound',pad:'Soft pad',rain:'Soft rain',bowls:'Singing bowls'};
+const BREATHS={sigh:[['Breathe in through your nose',2],['Sip in a little more',1],['Long, slow breath out',6]],box:[['Breathe in',4],['Hold',4],['Breathe out',4],['Hold',4]],exhale:[['Breathe in',4],['Breathe out slowly',6]],wake:[['Quick breath in',2],['Quick breath out',2]]};
+const C=(s,t)=>({s,t});
+const SEED=[
+{id:'v-eft',name:'EFT tapping for your nervous system',min:10,kind:'video',yt:'b1eY4vAs1eQ',type:'tapping',energy:1,feels:['stressed','anxious'],by:'Julie Schiffman'},
+{id:'v-nsdr',when:'both',name:'NSDR deep rest',min:11,kind:'video',yt:'AKGrmY8OSHM',type:'rest',energy:1,feels:['tired','stressed','anxious','foggy'],by:'Virtusan'},
+{id:'v-sigh',name:'Breathe away your stress',min:1,kind:'video',yt:'V7loCwkUWI0',type:'breath',energy:1,feels:['stressed','anxious'],by:'Spark Growth'},
+{id:'v-activ',name:'Body activation and loosening',min:14,kind:'video',yt:'8sJ5N9nsEmM',type:'qigong',energy:2,feels:['tired','foggy','energized','okay'],by:'Shaolin.Online'},
+{id:'v-bdj',name:'Ba Duan Jin, 20 minutes',min:23,kind:'video',yt:'UpN3AcXLSSk',type:'qigong',energy:2,feels:['stressed','tired','foggy','energized','calm','okay'],by:'Shi Heng Yi Online'},
+{id:'v-lymph',name:'Yoga for lymphatic flow',min:27,kind:'video',yt:'bYQwM841ED4',type:'yoga',energy:1,feels:['tired','foggy','low','calm'],by:'Yoga With Adriene'},
+{id:'v-hips',name:'Tight hips, active mobility',min:7,kind:'video',yt:'gzWStVFXZlM',type:'mobility',energy:2,feels:['foggy','energized','okay'],by:'Movement by Alisa'},
+{id:'v-bilat',name:'Bilateral coordination drill',min:3,kind:'video',yt:'FhM5VfWnTDE',type:'brain',energy:1,feels:['foggy','tired'],by:"Alzheimer's Prevention Project"},
+{id:'b-sigh',name:'Physiological sighs',min:2,kind:'breath',pattern:'sigh',type:'breath',energy:1,feels:['stressed','anxious','low']},
+{id:'b-box',name:'Box breathing',min:4,kind:'breath',pattern:'box',type:'breath',energy:1,feels:['stressed','anxious','calm','okay','energized']},
+{id:'b-exhale',when:'both',name:'Long exhale breathing',min:5,kind:'breath',pattern:'exhale',type:'breath',energy:1,feels:['stressed','anxious','calm','okay','energized']},
+{id:'b-wake',name:'Wake-up breaths',min:2,kind:'breath',pattern:'wake',type:'breath',energy:2,feels:['tired','foggy','low'],note:'Stop and breathe normally if you feel dizzy.'},
+{id:'b-move5',name:'Quick wake-up movement',min:5,kind:'cues',type:'move',energy:3,feels:['tired','foggy','energized','low','okay'],cues:[C(40,'March in place, arms swinging'),C(30,'Big arm circles, forwards then back'),C(40,'Slow squats, or sit-to-stand from a chair'),C(30,'Step side to side, arms reaching up'),C(40,'Reach up tall, fold down, roll up slowly'),C(30,'Punch forward, alternating arms'),C(40,'Knee lifts, touch the opposite hand to each knee'),C(30,'Shake out your hands, arms and legs'),C(20,'Stand still and notice your heartbeat')]},
+{id:'b-move10',name:'Energy circuit',min:10,kind:'cues',type:'move',energy:3,feels:['energized','okay','tired'],cues:[C(45,'March in place'),C(45,'Squats'),C(45,'Wall or counter push-ups'),C(45,'Step jacks'),C(45,'Alternating lunges, hold something if you like'),C(45,'Arm circles'),C(45,'Fast march or high knees'),C(45,'Glute bridges, or standing hip hinges'),C(45,'Skater steps side to side'),C(45,'Punches'),C(45,'Calf raises'),C(45,'Slow shake-out'),C(60,'Walk around slowly, breathing out long')]},
+{id:'b-stretch',name:'Gentle wake-up stretch',min:5,kind:'cues',type:'stretch',energy:1,feels:['tired','stressed','low','foggy','calm','okay'],cues:[C(40,'Tip one ear toward your shoulder, then the other'),C(40,'Slow, big shoulder rolls'),C(40,'Arms overhead, lean gently left, then right'),C(40,'Hands on knees: round your back, then arch it'),C(40,'Hip circles in both directions'),C(40,'Soft forward fold, knees bent, head hanging'),C(30,'Clasp your hands behind you and lift gently'),C(30,'Stand tall for three slow breaths')]},
+{id:'b-release',when:'both',name:'Shoulder and jaw release',min:3,kind:'cues',type:'stretch',energy:1,feels:['stressed','anxious'],cues:[C(30,'Let your jaw drop a little, tongue resting'),C(30,'Massage your jaw muscles in small circles'),C(30,'Lift your shoulders to your ears, then drop them with a sigh'),C(30,'Squeeze the top of each shoulder with the opposite hand'),C(30,'Slowly turn your head left, then right'),C(30,'Hands on your chest. Breathe out long')]},
+{id:'b-shake',name:'Shake it out',min:2,kind:'cues',type:'move',energy:2,feels:['stressed','anxious','low','foggy'],cues:[C(30,'Shake your right hand, then your left'),C(30,'Shake both arms, loose and floppy'),C(30,'Bounce gently on your heels and let everything jiggle'),C(30,'Stop. Stand still and notice the buzz')]},
+{id:'b-scan',when:'both',name:'Body scan rest',min:5,kind:'cues',type:'rest',energy:1,feels:['stressed','anxious','tired'],cues:[C(30,'Lie or sit comfortably. Close your eyes if you like'),C(40,'Notice your feet and legs. Let them get heavy'),C(40,'Notice your belly rising and falling'),C(40,'Soften your hands, arms and shoulders'),C(40,'Soften your face: forehead, eyes, jaw'),C(40,'Feel your whole body at once, breathing'),C(40,'Nothing to do. Just slow, easy breaths'),C(30,'Wiggle your fingers and toes and slowly come back')]},
+{id:'b-water',name:'Water and light',min:2,kind:'cues',type:'light',energy:1,feels:['tired','foggy','low','okay'],cues:[C(60,'Drink a full glass of water, slowly'),C(60,'Go to the brightest window or switch on your light lamp. Face the light')]},
+{id:'b-walk',name:'Daylight walk',min:10,kind:'cues',type:'light',energy:2,feels:['low','tired','foggy','energized','okay','calm'],cues:[C(150,'Head outside and walk at an easy pace'),C(150,'Look far away: trees, sky, rooftops'),C(150,'Notice three sounds around you'),C(150,'Turn back and swing your arms a little more')]},
+{id:'b-dump',name:'Brain dump',min:5,kind:'journal',type:'journal',energy:1,feels:['stressed','anxious','foggy','okay'],prompts:['Everything on your mind, in any order','What is nagging at you?','What does your body need today?','What can wait until later?']},
+{id:'b-body',name:'Body check-in',min:3,kind:'journal',type:'journal',energy:1,feels:['low','tired','calm','okay'],prompts:['How does your body feel right now?','Where is there tension, and where is there ease?','What would feel good for your body today?']},
+{id:'b-joy',name:'One small joy',min:3,kind:'journal',type:'journal',energy:1,feels:['low','calm'],prompts:['What is one small thing that could feel nice today?','When could you fit it in?']},
+{id:'b-bath5',when:'both',name:'Sound bath',min:5,kind:'sound',type:'sound',energy:1,feels:['stressed','anxious','low','calm']},
+{id:'b-bath10',when:'both',name:'Longer sound bath',min:10,kind:'sound',type:'sound',energy:1,feels:['stressed','anxious','calm','tired']},
+{id:'e-dim',when:'evening',name:'Dim the lights',min:2,kind:'cues',type:'dim',energy:1,feels:['stressed','anxious','low','tired','foggy','okay','calm','energized'],cues:[C(40,'Switch off the big overhead lights. Lamps only'),C(40,'Turn screens to night mode and lower the brightness'),C(40,'If you have warm bulbs or candles, now is their moment')],note:'Best 1 to 2 hours before bed.'},
+{id:'e-shut',when:'evening',name:'Work is done',min:3,kind:'cues',type:'shutdown',energy:1,feels:['stressed','anxious','energized','okay','foggy','low','tired','calm'],cues:[C(45,'Write tomorrow\'s first work task on a sticky note'),C(45,'Close the laptop and every work tab'),C(45,'Put work things out of sight: bag, notebook, laptop'),C(45,'Say it out loud: work is done for today')]},
+{id:'e-prep',when:'evening',name:'Set up tomorrow morning',min:5,kind:'cues',type:'prep',energy:1,feels:['stressed','anxious','energized','okay','foggy','low','tired','calm'],cues:[C(40,'Fill a glass of water and put it on your nightstand'),C(50,'Lay out tomorrow\'s clothes'),C(50,'Breakfast: move a smoothie jar or overnight oats to the front of the fridge'),C(40,'Keys, bag and anything you need by the door'),C(40,'Open the curtains a little, or set your light lamp ready'),C(40,'Plug your phone in away from the bed'),C(40,'Done. Morning-you will thank you')]},
+{id:'e-room',when:'evening',name:'Bedroom reset',min:3,kind:'cues',type:'prep',energy:1,feels:['stressed','anxious','energized','okay','calm'],cues:[C(45,'Clear the bedside table'),C(45,'Make the room a little cooler. Open a window or lower the heat'),C(45,'Lay out pajamas and anything cozy'),C(45,'Lights down to one lamp')]},
+{id:'e-shower',when:'evening',name:'Warm shower or bath',min:10,kind:'cues',type:'body',energy:1,feels:['stressed','anxious','energized','tired','low','calm','okay'],cues:[C(540,'Warm water, no rush. Let your shoulders drop'),C(60,'Dry off and get straight into something comfortable')],note:'A warm shower 1 to 2 hours before bed helps your body cool down for sleep.'},
+{id:'e-stretch',when:'evening',name:'Evening floor stretch',min:6,kind:'cues',type:'stretch',energy:1,feels:['stressed','anxious','energized','okay','calm','tired'],cues:[C(60,'Child\'s pose. Knees wide, arms forward, forehead down'),C(60,'Lie on your back, hug your knees, rock side to side'),C(60,'Knees to the left, look right. Breathe'),C(60,'Knees to the right, look left. Breathe'),C(60,'Legs up the wall, or on a chair'),C(60,'Lie still. Heavy arms, heavy legs')]},
+{id:'e-quiet',when:'evening',name:'Paper book and tea',min:15,kind:'cues',type:'quiet',energy:1,feels:['energized','okay','calm','stressed','anxious'],cues:[C(900,'Something to read on paper and a caffeine-free tea. Phone stays away')]},
+{id:'e-worry',when:'evening',name:'Worry parking',min:3,kind:'journal',type:'worry',energy:1,feels:['stressed','anxious','energized','foggy'],prompts:['Write down anything still buzzing around your head','For each one: is there one tiny next step? Write it next to it','Close the page. It will be here tomorrow']},
+{id:'e-breath',when:'evening',name:'Slow breathing for sleep',min:4,kind:'breath',pattern:'exhale',type:'breath',energy:1,feels:['stressed','anxious','energized','okay','calm','tired']},
+{id:'k-lesson',name:'Kinetoflex lesson',min:15,kind:'link',url:'https://courses.kineto-flex.com/',type:'stretch',energy:2,feels:['energized','okay','calm','foggy'],note:'Edit this in Library and paste the exact lesson link.'},
+{id:'m-mountain',name:'Mountain Meditation',kind:'music',yt:'u1If4uGyBD4',by:'Malte Marten',mood:'calm'},
+{id:'m-shadow',name:'Between Shadow and Light',kind:'music',yt:'XjGnGz1WW0c',by:'K. Rossler',mood:'low'},
+{id:'m-777',name:'Calm and Unwind 777Hz',kind:'music',yt:'ILAfLxsUhUQ',by:'Malte Marten',mood:'calm'},
+{id:'m-golden',name:'Golden Light Meditation',kind:'music',yt:'u32JMs2QmE8',by:'Malte Marten',mood:'warm'},
+{id:'m-chambers',name:'Timeless Chambers',kind:'music',yt:'QSqLlJdcp-E',by:'Johann Immanuel',mood:'focus'},
+{id:'m-cortisol',name:'Lower Cortisol Sound Bath',kind:'music',yt:'8-N1RM3KWFI',by:'Healing Vibrations',mood:'calm'},
+{id:'m-calling',name:'Calling the Calm',kind:'music',yt:'R0tYVH2GxZk',by:'Johann Immanuel',mood:'calm'},
+{id:'m-rebirth',name:'Rebirth',kind:'music',yt:'Sz0oEZRqr0o',by:'Johann Immanuel',mood:'bright'},
+{id:'m-home',name:"You're finally home",kind:'music',yt:'j7uybnwnE64',by:'bliss',mood:'focus'}];
+
+/* ---------- storage: local cache + private db sync ---------- */
+const LS='morning-menu-v1';
+const SEEDV=2;
+const fresh=()=>({lib:SEED.map(a=>JSON.parse(JSON.stringify(a))),favs:[],settings:{worthy:'',meds:false},mornings:[],evenings:[],removed:[],seedV:SEEDV,updated:0});
+let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!S||!Array.isArray(S.lib))S=fresh();
+S.favs=S.favs||[];S.mornings=S.mornings||[];S.evenings=S.evenings||[];S.removed=S.removed||[];S.settings=S.settings||{worthy:'',meds:false};
+function migrate(){if((S.seedV||1)>=SEEDV)return false;const have=new Set(S.lib.map(a=>a.id));SEED.forEach(a=>{const x=S.lib.find(y=>y.id===a.id);if(x){if(a.when&&!x.when)x.when=a.when}else if(!S.removed.includes(a.id))S.lib.push(JSON.parse(JSON.stringify(a)))});S.seedV=SEEDV;return true}
+if(migrate()){S.updated=Date.now();try{localStorage.setItem('morning-menu-v1',JSON.stringify(S))}catch(e){}}
+let db=null,base='',pT=0;
+const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const prefsDoc=()=>({lib:S.lib,favs:S.favs,settings:S.settings,removed:S.removed,seedV:S.seedV||1,updated:S.updated});
+async function pushPrefs(){if(!db||!base)return;try{await db.doc(base+'prefs').set(prefsDoc())}catch(e){}}
+function savePrefs(){S.updated=Date.now();persist();clearTimeout(pT);pT=setTimeout(pushPrefs,700)}
+function saveMorning(r){const L=r.id[0]==='e'?S.evenings:S.mornings;const i=L.findIndex(m=>m.id===r.id);if(i<0)L.push(r);else L[i]=r;persist();if(db&&base)db.doc(base+r.id).set(r).catch(()=>{})}
+(async()=>{
+  if(!window.claude?.use)return;
+  try{
+    const d=await claude.use('db'),u=await claude.use('user');if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    const snap=await d.collection('data/users/'+id).get();
+    db=d;base='data/users/'+id+'/';
+    const remote={};(snap.docs||[]).forEach(x=>{remote[x.id]=x.data()});
+    const rp=remote.prefs;
+    if(rp&&(rp.updated||0)>(S.updated||0)){if(Array.isArray(rp.lib))S.lib=JSON.parse(JSON.stringify(rp.lib));S.favs=JSON.parse(JSON.stringify(rp.favs||[]));S.settings={...S.settings,...(rp.settings||{})};S.removed=[...(rp.removed||[])];S.seedV=rp.seedV||1;S.updated=rp.updated;if(migrate())S.updated=Date.now()}
+    const have=new Set(S.mornings.map(m=>m.id));
+    S.evenings.forEach(m=>have.add(m.id));
+    for(const k in remote)if((k[0]==='m'||k[0]==='e')&&k!=='prefs'&&!have.has(k))(k[0]==='e'?S.evenings:S.mornings).push(JSON.parse(JSON.stringify(remote[k])));
+    S.mornings.sort((a,b)=>a.start-b.start);persist();
+    if(!snap.metadata?.fromCache){
+      if(S.updated&&(!rp||S.updated>(rp.updated||0)))pushPrefs();
+      [...S.mornings,...S.evenings].forEach(m=>{if(!remote[m.id])d.doc(base+m.id).set(m).catch(()=>{})});
+    }
+    if(!ui.run&&!document.activeElement?.matches('input,textarea'))render();
+  }catch(e){}
+})();
+
+/* ---------- ui state ---------- */
+const ui={time:null,feel:null,note:'',showNote:false,view:null,pick:[],showAll:false,sound:'pad',favName:'',run:null,check:null};
+const route=()=>{const h=location.hash.slice(1);if(['evening','insights','breakfast','library','morning'].includes(h))return h;return new Date().getHours()>=16?'evening':'morning'};
+const modeOf=a=>a.when||'morning';
+const inMode=(a,m)=>modeOf(a)==='both'||modeOf(a)===m;
+const acts=m=>S.lib.filter(a=>a.kind!=='music'&&(!m||inMode(a,m)));
+const music=()=>S.lib.filter(a=>a.kind==='music');
+const byId=id=>S.lib.find(a=>a.id===id);
+const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return((h>>>0)%10000)/10000};
+const mins=list=>list.reduce((s,a)=>s+(+a.min||0),0);
+
+/* ---------- suggestions ---------- */
+const GROUP={stressed:'settle',anxious:'settle',low:'lift',tired:'wake',foggy:'wake',okay:'round',calm:'round',energized:'round'};
+const FLAV={
+settle:[['Settle first',['calm','move','mind','calm','move'],'bowls'],['Shake it off',['move','calm','mind','move'],'rain'],['Clear your head',['mind','calm','move','calm'],'pad']],
+lift:[['Gentle lift',['move','mind','calm','move'],'pad'],['Light and air',['light','move','calm','mind'],'off'],['Small joy',['mind','calm','move','light'],'pad']],
+wake:[['Wake up the body',['move','light','mind','move'],'off'],['Slow start',['calm','move','light','mind'],'rain'],['Switch on',['light','mind','move','calm'],'off']],
+round:[['Well-rounded',['move','calm','mind','move','calm'],'pad'],['Move more',['move','move','calm','move'],'off'],['Slow and steady',['calm','move','mind','calm'],'bowls']]};
+const SOUND_FOR={stressed:'bowls',anxious:'bowls',low:'pad',tired:'off',foggy:'off',okay:'pad',calm:'pad',energized:'off'};
+function build(T,F,order,salt,mode){
+  const lib=acts(mode||'morning');let left=T;const out=[],used=new Set(),types=new Set();
+  const cap=T<=10?3:T<=30?4:5;
+  const score=a=>(a.feels||[]).includes(F)*4-(types.has(a.type)?2:0)+hash(a.id+salt)*2.5+(+a.min/T)*5+(mode==='evening'&&['e-dim','e-prep','e-shut'].includes(a.id))*3;
+  for(let round=0;round<3&&left>0;round++)for(const c of order){
+    if(left<1||out.length>=cap)break;
+    const fit=lib.filter(a=>CAT[a.type]===c&&!used.has(a.id)&&+a.min>0&&+a.min<=left);
+    let cand=fit.filter(a=>(a.feels||[]).includes(F));
+    if(!cand.length&&round===0&&c!=='light'&&c!=='cue')cand=fit;
+    if(!cand.length)continue;
+    cand.sort((x,y)=>score(y)-score(x));const a=cand[0];
+    out.push(a);used.add(a.id);types.add(a.type);left-=+a.min;
+  }
+  if(mode==='evening'){const rank={dim:0,shutdown:1};out.sort((a,b)=>(rank[a.type]??5)-(rank[b.type]??5))}
+  return out;
+}
+const EFLAV=[['Ready for tomorrow',['cue','cue','cue','calm','move'],'pad'],['Lights low, body soft',['cue','move','calm','cue','calm'],'rain'],['Quiet mind',['cue','mind','calm','cue','calm'],'bowls']];
+function suggestions(){
+  const {time:T,feel:F}=ui,M=ui.mode;if(!T||!F)return[];
+  const seen=new Set(),res=[];
+  (M==='evening'?EFLAV:FLAV[GROUP[F]]).forEach(([name,order,snd],i)=>{
+    const items=build(T,F,order,todayKey()+M+i,M);const key=items.map(a=>a.id).sort().join();
+    if(items.length&&!seen.has(key)){seen.add(key);res.push({name,items,sound:snd})}
+  });
+  return res.slice(0,3);
+}
+
+/* ---------- audio ---------- */
+let AC=null,bg=null,bgKind='off';
+function ac(){if(!AC){const K=window.AudioContext||window.webkitAudioContext;if(!K)return null;try{AC=new K()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function tone(a,dest,f,vol,dur){const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(dest);o.start(t);o.stop(t+dur+.1)}
+function chime(){const a=ac();if(!a)return;tone(a,a.destination,528,.07,2.4);tone(a,a.destination,792,.03,1.8)}
+function bowl(a,dest){const b=[196,220,261.6,293.7,329.6][Math.random()*5|0];tone(a,dest,b,.09,9);tone(a,dest,b*2.76,.03,6);tone(a,dest,b*5.4,.012,4)}
+function stopBg(){if(!bg)return;const {nodes,timer,out}=bg;bg=null;clearInterval(timer);try{const t=AC.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+1.2)}catch(e){}setTimeout(()=>nodes.forEach(n=>{try{n.stop&&n.stop();n.disconnect()}catch(e){}}),1400)}
+function setBg(kind){
+  if(kind===bgKind&&(bg||kind==='off'))return;stopBg();bgKind=kind;if(kind==='off'||!SOUNDS[kind])return;
+  const a=ac();if(!a)return;const out=a.createGain(),t=a.currentTime;out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(1,t+3);out.connect(a.destination);
+  const nodes=[out];let timer=0;
+  if(kind==='bowls'){bowl(a,out);timer=setInterval(()=>bowl(a,out),7000)}
+  if(kind==='pad'){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(out);nodes.push(lp);
+    [130.8,196,261.6,329.6].forEach((f,i)=>[-5,5].forEach(dt=>{const o=a.createOscillator(),g=a.createGain();o.type=i?'sine':'triangle';o.frequency.value=f;o.detune.value=dt;g.gain.value=.022;o.connect(g).connect(lp);o.start();nodes.push(o,g)}));
+    const l=a.createOscillator(),lg=a.createGain();l.frequency.value=.07;lg.gain.value=350;l.connect(lg).connect(lp.frequency);l.start();nodes.push(l,lg)}
+  if(kind==='rain'){const n=a.sampleRate*4,buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);let last=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2+w*.035}
+    const s=a.createBufferSource();s.buffer=buf;s.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=1600;const g=a.createGain();g.gain.value=.55;s.connect(f).connect(g).connect(out);s.start();nodes.push(s,f,g)}
+  bg={nodes,timer,out};
+}
+
+/* ---------- embeds (YouTube) ---------- */
+let embedsBlocked=false;
+document.addEventListener('securitypolicyviolation',e=>{if(/youtube/i.test(e.blockedURI||'')&&!embedsBlocked){embedsBlocked=true;if(ui.run)drawStep(true)}});
+const ytId=s=>{s=String(s||'').trim();const m=s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(s)?s:'')};
+const ytSrc=(id,extra='')=>'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&autoplay=1'+extra;
+const ytWatch=id=>'https://www.youtube.com/watch?v='+encodeURIComponent(id);
+
+/* ---------- rendering ---------- */
+const app=$('#app');
+const chips=(list,sel,act,multi)=>`<div class="chips">${list.map(([v,l])=>`<button class="chip" data-a="${act}" data-v="${esc(v)}" aria-pressed="${multi?(sel||[]).includes(v):sel===v}">${esc(l)}</button>`).join('')}</div>`;
+const dateLine=()=>new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'};
+const itemList=items=>`<ol>${items.map(a=>`<li><span>${esc(a.name)}</span><span>${+a.min} min</span></li>`).join('')}</ol>`;
+
+function render(){
+  stopTimers();
+  const r=ui.run?'run':ui.check?'check':route();
+  const md=ui.run?ui.run.mode:ui.check?'morning':r==='evening'?'evening':r==='morning'?'morning':(ui.mode||'morning');
+  if(r==='morning'||r==='evening'){if(ui.mode&&ui.mode!==r){ui.time=null;ui.feel=null;ui.view=null}ui.mode=r}
+  if(document.body.dataset.mode!==md){document.body.dataset.mode=md;draw(performance.now()/1000)}
+  document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.r===r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('#tabs').hidden=r==='run';const tb=document.querySelector('#tabs a[data-r="'+(ui.check?'morning':r)+'"]');if(tb&&r==='check')tb.setAttribute('aria-current','page');
+  const w=S.settings.worthy;$('#viz').hidden=!(r==='morning'||r==='evening')||!!ui.view;$('#viz').textContent=r==='evening'?'Let it go first?':'Visualize first?';$('#viz').href=okUrl(w)?w:'#library';
+  if(okUrl(w)){$('#viz').target='_blank';$('#viz').rel='noopener'}else $('#viz').removeAttribute('target');
+  if(r==='run')return drawStep();
+  app.innerHTML=r==='check'?vCheck():r==='insights'?vInsights():r==='breakfast'?vBreakfast():r==='library'?vLibrary():ui.view==='build'?vBuild():ui.view==='done'?vDone():ui.view==='edone'?vEDone():vMorning();
+  if((r==='morning'||r==='evening')&&!ui.view&&ui._scroll){ui._scroll=0;setTimeout(()=>$('#sugs')?.scrollIntoView({behavior:still?'auto':'smooth',block:'start'}),60)}
+}
+
+function vMorning(){
+  const ev=ui.mode==='evening',sug=suggestions(),favs=S.favs.filter(f=>(f.mode||'morning')===ui.mode);
+  return `<header><p class="date">${esc(dateLine())}</p><h1>${ev?'Wind down':greet()}</h1>${ev?'<p class="sub">Start before you\'re tired. Lights low from here.</p>':''}</header>
+  <section class="card" aria-label="Check in">
+    <p class="q">How much time do I have?</p>
+    ${chips(TIMES.map(t=>[t,t===60?'1 hour':t+' min']),ui.time,'time')}
+    <p class="q">How am I feeling?</p>
+    ${chips(FEELS.map(f=>[f[0],f[1]]),ui.feel,'feel')}
+    ${ui.showNote||ui.note?`<label class="f" for="note">${ev?'Anything to note?':'Anything to note? Sleep, body, mood'}</label><textarea id="note" placeholder="${ev?'Long day, sore neck…':'Slept badly, sore back…'}">${esc(ui.note)}</textarea>`:`<button class="link" data-a="shownote">${ev?'Add a note':'Add a note (sleep, anything)'}</button>`}
+  </section>
+  <div id="sugs">${ui.time&&ui.feel?`
+    <div class="sec"><h2>Pick one</h2><p>${esc(FN[ui.feel])}, ${ui.time===60?'1 hour':ui.time+' minutes'}</p></div>
+    ${sug.length?sug.map((s,i)=>`<article class="routine"><div class="row end"><span class="h">${esc(s.name)}</span><span class="small">${mins(s.items)} min</span></div>${itemList(s.items)}<div class="row"><button class="btn main" data-a="begin-sug" data-v="${i}">Begin</button><button class="link" data-a="edit-sug" data-v="${i}">Change it</button></div></article>`).join(''):`<div class="card side"><p>Nothing in your library fits that yet. Try a little more time, or build your own.</p></div>`}
+    <div class="row" style="justify-content:center"><button class="btn" data-a="build">Create my own</button></div>`:`<p class="hint">Two taps and a few routines appear here.</p>`}</div>
+  ${favs.length?`<div class="sec"><h2>Saved routines</h2></div><div class="favs">${favs.map((f,i)=>{const it=f.items.map(byId).filter(Boolean);return `<button class="fav" data-a="begin-fav" data-v="${esc(f.id)}"><span>${esc(f.name)}<br><span class="small">${it.map(a=>esc(a.name)).join(' · ')}</span></span><span class="small">${mins(it)} min</span></button>`}).join('')}</div>`:''}`;
+}
+
+function vBuild(){
+  const F=ui.feel,T=ui.time||20;
+  let list=acts(ui.mode);if(F&&!ui.showAll)list=list.filter(a=>(a.feels||[]).includes(F));
+  list=list.slice().sort((a,b)=>(+a.min)-(+b.min));
+  const picked=ui.pick.map(byId).filter(Boolean),tot=mins(picked);
+  return `<header><p class="date">Create a routine</p><h1>Your mix</h1></header>
+  <section class="card">
+    <div class="row end"><p class="q" style="margin:0">${F?esc(FN[F])+' · ':''}${tot} of ${T} min</p><button class="link" data-a="showall">${ui.showAll||!F?'':'Show everything'}${ui.showAll&&F?'Only what fits':''}</button></div>
+    <div class="bar"><i style="width:${Math.min(100,tot/T*100)}%"></i></div>
+    <div style="margin-top:14px">${list.map(a=>{const n=ui.pick.indexOf(a.id);return `<button class="pick" data-a="pick" data-v="${esc(a.id)}" aria-pressed="${n>=0}"><span class="circ">${n>=0?n+1:''}</span><span class="t">${esc(a.name)}<small>${esc(TYPES[a.type]||'')} · ${+a.min} min</small></span></button>`}).join('')||'<p class="muted">Nothing here yet. Add activities in Library.</p>'}</div>
+  </section>
+  <section class="card side">
+    <label class="f" for="snd" style="margin-top:0">Background sound</label>
+    <select id="snd">${soundOpts(ui.sound)}</select>
+    <label class="f" for="favname">Save as a favorite (optional)</label>
+    <input id="favname" type="text" placeholder="Name it, like Slow Sunday" value="${esc(ui.favName)}">
+    <div class="row" style="margin-top:24px"><button class="btn main" data-a="begin-build" ${picked.length?'':'disabled'}>Begin</button><button class="btn" data-a="save-build" ${picked.length?'':'disabled'}>Save only</button><button class="link" data-a="home">Back</button></div>
+  </section>`;
+}
+const soundOpts=sel=>Object.entries(SOUNDS).map(([k,l])=>`<option value="${k}" ${sel===k?'selected':''}>${l}</option>`).join('')+(music().length?`<optgroup label="Your music (YouTube)">${music().map(m=>`<option value="yt:${esc(m.id)}" ${sel==='yt:'+m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</optgroup>`:'');
+
+/* ---------- runner ---------- */
+let tick=0,bT=0;
+function stopTimers(){clearInterval(tick);clearTimeout(bT);tick=0;bT=0}
+function startRun(name,items,sound){
+  items=items.filter(Boolean);if(!items.length)return;
+  ac();
+  const mode=ui.mode||'morning';
+  ui.run={mode,name,items,i:0,sound:sound||'off',start:Date.now(),done:[],dump:'',left:+items[0].min*60,paused:false};
+  ui.run.rec={id:(mode==='evening'?'e':'m')+Date.now(),mode,date:todayKey(),start:Date.now(),time:ui.time,before:ui.feel,note:ui.note,items:items.map(a=>a.id),types:[...new Set(items.map(a=>a.type))]};
+  scrollTo(0,0);render();
+}
+function stepSound(a){const r=ui.run;if(a.kind==='video')return'off';if(a.kind==='sound')return'bowls';return r.sound.startsWith('yt:')?'off':r.sound}
+function drawStep(keepTime){
+  const r=ui.run,a=r.items[r.i];stopTimers();
+  if(!keepTime){r.left=Math.max(1,Math.round(+a.min*60));r.total=r.left}
+  r.total=r.total||r.left;
+  let body='';
+  if(a.kind==='video'){const id=ytId(a.yt);body=id&&!embedsBlocked?`<div class="vid"><iframe src="${ytSrc(id)}" title="${esc(a.name)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:`<div class="card side" style="margin-top:18px"><p>This page can't play videos inside it on this device, so this one opens in a new tab. Your timer keeps running here.</p>${id?`<a class="btn main" href="${ytWatch(id)}" target="_blank" rel="noopener">Open video</a>`:'<p class="muted">Add the video link in Library.</p>'}</div>`}
+  else if(a.kind==='link')body=`<div class="card side" style="margin-top:18px"><p>${esc(a.note||'Opens in a new tab. Your timer keeps running here; come back when you are done.')}</p>${okUrl(a.url)?`<a class="btn main" href="${esc(a.url)}" target="_blank" rel="noopener">Open lesson</a>`:'<p class="muted">Add the link in Library.</p>'}</div>`;
+  else if(a.kind==='breath')body=`<div class="breath" aria-live="polite"><i id="bc"></i><span id="bt">Get comfortable</span></div>${a.note?`<p class="small">${esc(a.note)}</p>`:''}`;
+  else if(a.kind==='journal')body=`<p class="cue" id="cue"></p><textarea id="dump" placeholder="Write anything. Messy is fine." aria-label="Journal">${esc(r.dump)}</textarea>`;
+  else if(a.kind==='sound')body=`<div class="ripple" aria-hidden="true"></div><p class="cue">Let the sound wash over you. Eyes closed if you like.</p>`;
+  else body=`<p class="cue" id="cue" aria-live="polite"></p><p class="next" id="nx"></p>`;
+  const nextA=r.items[r.i+1];
+  const ytm=r.sound.startsWith('yt:')&&a.kind!=='video'?byId(r.sound.slice(3)):null;
+  const mini=ytm&&ytId(ytm.yt)?(embedsBlocked?`<p class="small" style="margin-top:14px"><a href="${ytWatch(ytId(ytm.yt))}" target="_blank" rel="noopener">Play ${esc(ytm.name)} in a new tab</a></p>`:`<div class="mini"><iframe src="${ytSrc(ytId(ytm.yt),'&loop=1&playlist='+encodeURIComponent(ytId(ytm.yt)))}" title="Music" allow="autoplay; encrypted-media"></iframe></div>`):'';
+  const big=a.kind==='video'||a.kind==='journal';
+  app.innerHTML=`<section class="run card" style="margin-top:-30px">
+    <p class="step">${esc(r.name)} · ${r.i+1} of ${r.items.length}</p>
+    <h3>${esc(a.name)}</h3>
+    ${a.by?`<p class="small">${esc(a.by)}</p>`:''}
+    ${big?`<p class="small" id="tsm" style="margin:6px 0 0"></p>`:`<div class="ring"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="46"/><circle class="pr" id="pr" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="0"/></svg><b id="tm"></b></div>`}
+    ${body}
+    <p class="next">${nextA?'Next: '+esc(nextA.name):'Last one'}</p>
+    <div class="ctl"><button class="btn" data-a="pause">${r.paused?'Resume':'Pause'}</button><button class="btn main" data-a="next">${nextA?'Next':'Finish'}</button></div>
+    <div class="ctl" style="margin-top:12px"><label class="small" for="rsnd" style="align-self:center">Sound</label><select id="rsnd" style="width:auto;max-width:220px">${soundOpts(r.sound)}</select><button class="link" data-a="end">End here</button></div>
+    ${mini}
+  </section>`;
+  setBg(r.paused?'off':stepSound(a));
+  r.endAt=Date.now()+r.left*1000;
+  paint();
+  if(!r.paused){tick=setInterval(()=>{r.left=Math.max(0,Math.ceil((r.endAt-Date.now())/1000));paint();if(r.left<=0)advance()},1000);if(a.kind==='breath')breathe(a,0)}
+}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function paint(){
+  const r=ui.run;if(!r)return;const a=r.items[r.i],el=$('#tm'),pr=$('#pr'),sm=$('#tsm');
+  if(el)el.textContent=fmt(r.left);if(sm)sm.textContent=fmt(r.left)+' left';
+  if(pr)pr.style.strokeDashoffset=String(289*(1-r.left/r.total));
+  const cue=$('#cue');
+  if(cue&&a.kind==='cues'&&a.cues?.length){const el2=r.total-r.left;let acc=0,k=0;for(;k<a.cues.length;k++){acc+=+a.cues[k].s;if(el2<acc)break}k=Math.min(k,a.cues.length-1);
+    if(cue.dataset.k!==String(k)){if(cue.dataset.k!==undefined)chime();cue.dataset.k=k;cue.textContent=a.cues[k].t;const nx=$('#nx');if(nx)nx.textContent=a.cues[k+1]?'Then: '+a.cues[k+1].t:''}}
+  if(cue&&a.kind==='journal'){const p=a.prompts?.length?a.prompts:['Write whatever comes'];const k=Math.min(p.length-1,Math.floor((r.total-r.left)/(r.total/p.length)));if(cue.textContent!==p[k])cue.textContent=p[k]}
+}
+function breathe(a,k){const pat=BREATHS[a.pattern]||BREATHS.exhale,[txt,sec]=pat[k%pat.length],c=$('#bc'),t=$('#bt');if(!c)return;
+  const inh=/in|Sip/.test(txt)&&!/out/.test(txt),hold=/Hold/.test(txt);
+  c.style.transitionDuration=sec+'s';if(!hold)c.style.transform=inh?(txt.startsWith('Sip')?'scale(1)':'scale(.9)'):'scale(.45)';
+  t.textContent=txt;bT=setTimeout(()=>breathe(a,k+1),sec*1000)}
+function advance(){const r=ui.run;if(!r)return;r.done.push(r.items[r.i].id);chime();if(r.i+1<r.items.length){r.i++;r.paused=false;drawStep();scrollTo(0,0)}else finishRun()}
+function finishRun(){const r=ui.run;stopTimers();setBg('off');const rec=r.rec;rec.end=Date.now();rec.done=r.done;rec.moved=r.done.some(id=>MOVING.includes(byId(id)?.type));if(r.dump.trim())rec.dump=r.dump.trim();ui.run=null;
+  if(r.mode==='evening'){saveMorning(rec);ui.view='edone';ui.time=null;ui.feel=null;ui.note='';ui.showNote=false;scrollTo(0,0);return render()}
+  ui.check={rec,after:null,bed:null,sleep:null,stress:[],stressNote:'',x:{}};scrollTo(0,0);render()}
+
+/* ---------- after check-in ---------- */
+const BEDS=[['b10','Before 10',21.75],['b11','10–11',22.5],['b12','11–12',23.5],['b1','12–1',24.5],['a1','After 1',25.5]];
+const STRESS=[['work','Work'],['money','Money'],['people','People'],['health','Health'],['todos','To-dos'],['none','Nothing much']];
+const EXTRAS=[['cycle','Cycle phase',[['period','Period'],['after','After period'],['mid','Mid-cycle'],['before','Before period'],['na','Not tracking']]],['caf','Caffeine after 2 pm yesterday?',[['y','Yes'],['n','No']]],['screens','Screens in bed?',[['none','None'],['little','A little'],['lot','Scrolled a lot']]],['water','Water before your routine?',[['y','Yes'],['n','No']]],['protein','Breakfast with protein?',[['y','Yes'],['n','No'],['later','Not yet']]],['meds','Medication',[['ontime','On time'],['late','Late'],['skipped','Skipped'],['nottoday','Not today']]]];
+function vCheck(){const c=ui.check;
+  return `<header><p class="date">Done. Nice.</p><h1>How do you feel now?</h1></header>
+  <section class="card">
+    ${chips(FEELS.map(f=>[f[0],f[1]]),c.after,'c-after')}
+    <p class="q" style="margin-top:28px">Bedtime last night</p>${chips(BEDS.map(b=>[b[0],b[1]]),c.bed,'c-bed')}
+    <p class="q">How did you sleep?</p>${chips([['rough','Rough'],['okay','Okay'],['restful','Restful']],c.sleep,'c-sleep')}
+    <p class="q">Anything weighing on you?</p>${chips(STRESS,c.stress,'c-stress',true)}
+    ${c.stress.length&&!c.stress.includes('none')?`<input id="snote" type="text" placeholder="A word about it (optional)" value="${esc(c.stressNote)}" style="margin-top:-12px;margin-bottom:24px">`:''}
+    <details ${Object.keys(c.x).length?'open':''}><summary>A few more, if you like</summary>
+      ${EXTRAS.filter(e=>e[0]!=='meds'||S.settings.meds).map(([k,l,o])=>`<p class="q" style="margin-top:16px">${l}</p>${chips(o,c.x[k],'c-x:'+k)}`).join('')}
+    </details>
+    <div class="row" style="margin-top:28px"><button class="btn main" data-a="c-save">Save</button><button class="link" data-a="c-skip">Skip today</button></div>
+  </section>`}
+function saveCheck(skip){const c=ui.check,r=c.rec;
+  if(!skip){r.after=c.after;r.bed=c.bed;r.sleep=c.sleep;r.stress=c.stress;if(c.stressNote)r.stressNote=c.stressNote;r.x=c.x;
+    const b=BEDS.find(x=>x[0]===c.bed);if(b){const d=new Date(r.start),st=d.getHours()+d.getMinutes()/60;r.hours=Math.round((((st-b[2])%24+24)%24)*2)/2}}
+  saveMorning(r);ui.check=null;ui.view='done';ui.feel=null;ui.time=null;ui.note='';ui.showNote=false;location.hash='#morning';render()}
+function vDone(){const n=S.mornings.filter(m=>m.after).length;
+  return `<header><p class="date">Saved</p><h1>That counts</h1></header>
+  <section class="card" style="text-align:center"><p>${n>=5?'Your insights have something new to look at.':`${n} of 5 check-ins before insights start showing patterns.`}</p>
+  <div class="row" style="justify-content:center;margin-top:20px"><a class="btn main" href="#breakfast" data-a="clearview">Breakfast ideas</a><a class="btn" href="#insights" data-a="clearview">Insights</a></div>
+  <button class="link" data-a="home" style="margin-top:12px">Back to the start</button></section>`}
+
+function vEDone(){return `<header><p class="date">Done</p><h1>Lights low</h1><p class="sub">Tomorrow is set up. Head to bed while it's easy.</p></header>
+  <section class="card" style="text-align:center"><p>Your water, clothes and breakfast are waiting for morning-you.</p><button class="link" data-a="home">Back</button></section>`}
+/* ---------- insights ---------- */
+const lifted=m=>VAL[m.after]>VAL[m.before]||(VAL[m.after]>=4&&VAL[m.before]>=4);
+const good=f=>VAL[f]>=3;
+function vInsights(){
+  const ms=S.mornings.filter(m=>m.before&&m.after);
+  const head=`<header><p class="date">What your mornings show</p><h1>Insights</h1></header>`;
+  if(ms.length<5)return head+`<section class="card"><p>Patterns appear after 5 check-ins, so they mean something. You have ${ms.length} so far.</p><div class="bar"><i style="width:${ms.length*20}%"></i></div><p class="small" style="margin-top:14px">Skipped days don't count against anything. There are no streaks here.</p></section>`;
+  const out=[];
+  const pct=(a,b)=>Math.round(a/b*100);
+  // what helps: activity types
+  const helps=[];
+  Object.keys(TYPES).forEach(t=>{const w=ms.filter(m=>(m.types||[]).includes(t));if(w.length>=5){const l=w.filter(lifted).length;helps.push({t,l,n:w.length})}});
+  helps.sort((a,b)=>b.l/b.n-a.l/a.n);
+  // moved
+  const mv=ms.filter(m=>m.moved),nm=ms.filter(m=>!m.moved);
+  // by starting feeling
+  const byFeel=[];
+  FEELS.forEach(([f,l])=>{const w=ms.filter(m=>m.before===f);if(w.length<5)return;let best=null;Object.keys(TYPES).forEach(t=>{const x=w.filter(m=>(m.types||[]).includes(t));if(x.length>=5){const r=x.filter(lifted).length/x.length;if(!best||r>best.r)best={t,r,l:x.filter(lifted).length,n:x.length}}});if(best&&best.r>=.5)byFeel.push(`When you started ${l.toLowerCase()}, ${TYPES[best.t].toLowerCase()} lifted you on ${best.l} of ${best.n} mornings.`)});
+  const cmp=(label,A,B,aTxt,bTxt)=>{if(A.length<5||B.length<5)return;const a=A.filter(m=>good(m.before)).length,b=B.filter(m=>good(m.before)).length;if(pct(a,A.length)===pct(b,B.length))return;out.push([`Noticed: ${aTxt}, you started the day okay or better on ${a} of ${A.length} mornings, compared with ${b} of ${B.length} ${bTxt}.`,label])};
+  cmp('Bedtime',ms.filter(m=>['b10','b11'].includes(m.bed)),ms.filter(m=>['b12','b1','a1'].includes(m.bed)),'after bedtimes before 11','after later nights');
+  cmp('Sleep',ms.filter(m=>m.sleep==='restful'),ms.filter(m=>m.sleep==='rough'),'after restful nights','after rough ones');
+  cmp('Caffeine',ms.filter(m=>m.x?.caf==='n'),ms.filter(m=>m.x?.caf==='y'),'with no afternoon caffeine the day before','after afternoon caffeine');
+  cmp('Screens',ms.filter(m=>m.x?.screens==='none'),ms.filter(m=>m.x?.screens==='lot'),'after nights without screens in bed','after a lot of scrolling');
+  const wd=m=>{const d=new Date(m.start);d.setDate(d.getDate()-1);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return S.evenings.some(e=>e.date===k)};
+  cmp('Evening wind-down',ms.filter(wd),ms.filter(m=>!wd(m)),'after evenings with a wind-down','after evenings without one');
+  const pr=ms.filter(m=>m.x?.protein==='y'),np=ms.filter(m=>m.x?.protein==='n');
+  if(pr.length>=5&&np.length>=5){const a=pr.filter(m=>good(m.after)).length,b=np.filter(m=>good(m.after)).length;out.push([`Noticed: mornings with a protein breakfast ended okay or better ${a} of ${pr.length} times, compared with ${b} of ${np.length} without.`,'Breakfast'])}
+  const startGood=ms.filter(m=>good(m.before)).length,endGood=ms.filter(m=>good(m.after)).length;
+  const recent=ms.filter(m=>m.start>Date.now()-14*864e5),sc={};recent.forEach(m=>(m.stress||[]).forEach(s=>{if(s!=='none')sc[s]=(sc[s]||0)+1}));
+  const sTop=Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,4),sMax=Math.max(1,...sTop.map(s=>s[1]));
+  const hrs=ms.filter(m=>m.hours);const avgH=hrs.length?Math.round(hrs.reduce((s,m)=>s+m.hours,0)/hrs.length*2)/2:0;
+  return head+`
+  <section class="card"><h2>What helps</h2><p class="small" style="margin-bottom:22px">From ${ms.length} check-ins. These are patterns noticed, not proof of cause.</p>
+   ${helps.length?helps.map(h=>`<div class="ins">${esc(TYPES[h.t])} lifted your mood on ${h.l} of ${h.n} mornings.<div class="bar"><i style="width:${pct(h.l,h.n)}%"></i></div></div>`).join(''):'<p class="muted">Each activity type needs 5 mornings before it shows here.</p>'}
+   ${byFeel.map(t=>`<p class="ins">${esc(t)}</p>`).join('')}
+   ${mv.length>=5&&nm.length>=5?`<p class="ins">Mornings with movement ended okay or better ${mv.filter(m=>good(m.after)).length} of ${mv.length} times, and ${nm.filter(m=>good(m.after)).length} of ${nm.length} without.</p>`:''}
+  </section>
+  <section class="card side"><h2>Start and finish</h2>
+   <p class="small">Mornings that felt okay or better</p>
+   <p style="margin:12px 0 0">Before your routine: ${startGood} of ${ms.length}</p><div class="bar"><i style="width:${pct(startGood,ms.length)}%"></i></div>
+   <p style="margin:12px 0 0">After: ${endGood} of ${ms.length}</p><div class="bar"><i style="width:${pct(endGood,ms.length)}%"></i></div>
+  </section>
+  ${out.length?`<section class="card side"><h2>Sleep and more</h2>${out.map(([t,l])=>`<p class="ins">${esc(t)}<small>${esc(l)}</small></p>`).join('')}${avgH?`<p class="small">Roughly ${avgH} hours of sleep on average, worked out from your bedtimes.</p>`:''}</section>`:''}
+  ${sTop.length?`<section class="card side"><h2>On your mind lately</h2><p class="small">Last two weeks</p>${sTop.map(([k,n])=>`<p style="margin:12px 0 0">${esc((STRESS.find(s=>s[0]===k)||[,k])[1])}: ${n} ${n===1?'morning':'mornings'}</p><div class="bar"><i style="width:${n/sMax*100}%"></i></div>`).join('')}</section>`:''}`;
+}
+
+/* ---------- breakfast ---------- */
+const BF=[
+{h:'Grab and go',s:'Under 2 minutes, for the hardest mornings',f:[['Greek yogurt with blueberries and walnuts','~18 g','A 170 g pot gives about 17 g of protein; nuts add fat.'],['Two boiled eggs and a piece of fruit','~13 g','Boil a batch on Sunday.'],['Smoothie jar: frozen spinach, blueberries, Greek yogurt, chia, nut butter','~20 g','Prepped and frozen. Add milk and blend.'],['Overnight oats with Greek yogurt and chia','~15 g','Oats give slow fiber, yogurt the protein.'],['Cottage cheese with berries and pumpkin seeds','~16 g','Half a cup of cottage cheese gives about 12 to 14 g.'],['Two egg muffins from the batch','~12 g','Reheat for 30 seconds or eat cold.']]},
+{h:'Five minutes',s:'A little energy to spare',f:[['Smoked salmon on whole-grain toast with avocado','~20 g','Omega-3 plus healthy fat and fiber.'],['Microwave egg mug with spinach and feta','~15 g','Whisk two eggs in a mug, 90 seconds.'],['Sardines or tuna on rye with tomato','~20 g','Canned fish is cheap and keeps forever.'],['Whole-grain toast with nut butter and a boiled egg','~14 g','Warm and simple.']]},
+{h:'Cooked',s:'Slow mornings or weekends',f:[['Spinach and feta scramble with whole-grain toast','~22 g','Eggs and spinach in one pan.'],['Shakshuka with eggs and chickpeas','~20 g','Make a pan and reheat it for two more days.'],['Salmon and egg bowl with greens and quinoa','~30 g','Great use for leftover salmon.'],['Savory oats with a soft egg and greens','~16 g','Like porridge, but steadier.']]}];
+function vBreakfast(){return `<header><p class="date">Pescatarian, sorted by effort</p><h1>Breakfast</h1></header>
+  ${BF.map(t=>`<section class="card"><h2>${t.h}</h2><p class="small" style="margin-bottom:10px">${t.s}</p>${t.f.map(([n,p,s])=>`<div class="food"><span>${n}</span><span class="p">${p} protein</span><small>${s}</small></div>`).join('')}</section>`).join('')}
+  <section class="card side"><h2>Sunday prep</h2><p>About 30 minutes. Boil 6 eggs. Fill 3 smoothie jars (frozen spinach, blueberries, Greek yogurt, chia, nut butter) and freeze them. Make 3 overnight-oat jars. Bake a tray of 12 egg muffins. That covers most weekday mornings with almost no decisions.</p>
+  <p class="small">Protein, healthy fat and fiber is the sensible aim. There are no good trials of specific breakfasts for ADHD, so none of this is a treatment. If you take a stimulant, eating before or as you take it is often easier; check timing with your prescriber. Protein amounts are approximate.</p></section>`}
+
+/* ---------- library ---------- */
+function vLibrary(){
+  const groups={};acts().forEach(a=>{const c=CAT[a.type]||'calm';(groups[c]=groups[c]||[]).push(a)});
+  const GN={cue:'Evening cues',calm:'Calm and settle',move:'Move and stretch',light:'Light and water',mind:'Journal and brain'};
+  return `<header><p class="date">Everything the menu picks from</p><h1>Library</h1></header>
+  <div class="row" style="justify-content:center;margin-bottom:28px"><button class="btn main" data-a="lib-new">Add activity</button><button class="btn" data-a="mus-new">Add music</button></div>
+  ${Object.keys(GN).filter(k=>groups[k]).map(k=>`<section class="card"><h2>${GN[k]}</h2>${groups[k].map(a=>`<button class="lib" data-a="lib-edit" data-v="${esc(a.id)}"><span class="t">${esc(a.name)}<small>${{morning:'Morning',evening:'Evening',both:'Morning and evening'}[a.when||'morning']} · ${+a.min} min · ${esc((a.feels||[]).map(f=>FN[f]).filter(Boolean).join(', '))}</small></span><span class="small">Edit</span></button>`).join('')}</section>`).join('')}
+  <section class="card side"><h2>Background music</h2><p class="small">Plays under other activities.</p>${music().map(m=>`<button class="lib" data-a="lib-edit" data-v="${esc(m.id)}"><span class="t">${esc(m.name)}<small>${esc(m.by||'YouTube')}</small></span><span class="small">Edit</span></button>`).join('')||'<p class="muted">None yet.</p>'}</section>
+  ${S.favs.length?`<section class="card side"><h2>Saved routines</h2>${S.favs.map((f,i)=>`<div class="row end" style="border-top:1px solid var(--line);padding:8px 0"><span>${esc(f.name)}</span><button class="link" data-a="fav-del" data-v="${i}">Remove</button></div>`).join('')}</section>`:''}
+  <section class="card side" id="settings"><h2>Settings</h2>
+    <label class="f" for="worthy">Link to The Worthy Mindset (for "Visualize first?")</label>
+    <input id="worthy" type="url" placeholder="https://…" value="${esc(S.settings.worthy)}">
+    <div class="row" style="margin-top:18px"><button class="chip" data-a="meds" aria-pressed="${!!S.settings.meds}">I take ADHD medication (adds a check-in question)</button></div>
+    <details style="margin-top:18px"><summary>Backup and restore</summary>
+      <p class="small">Copy your data somewhere safe, or paste a backup to restore it.</p>
+      <div class="row"><button class="btn" data-a="copy">Copy backup</button><button class="btn" data-a="restore">Restore from pasted</button></div>
+      <textarea id="paste" placeholder="Paste a backup here" style="margin-top:12px"></textarea>
+      <button class="link" data-a="reset-lib">Restore the starter library (keeps your check-ins)</button>
+    </details>
+  </section>`}
+function editor(a){
+  const isM=a.kind==='music';
+  const cuesTxt=(a.cues||[]).map(c=>c.s+' '+c.t).join('\n'),pr=(a.prompts||[]).join('\n');
+  sheet(`<h2>${a._new?'Add':'Edit'} ${isM?'music':'activity'}</h2>
+  <form id="ed" data-id="${esc(a.id)}">
+  <label class="f" for="e-name">Name</label><input id="e-name" type="text" value="${esc(a.name)}" required>
+  ${isM?'':`<label class="f" for="e-kind">What is it?</label><select id="e-kind">${Object.entries(KINDS).map(([k,l])=>`<option value="${k}" ${a.kind===k?'selected':''}>${l}</option>`).join('')}</select>
+  <label class="f" for="e-when">When</label><select id="e-when">${[['morning','Morning'],['evening','Evening'],['both','Both']].map(([k,l])=>`<option value="${k}" ${(a.when||'morning')===k?'selected':''}>${l}</option>`).join('')}</select>
+  <label class="f" for="e-min">Minutes</label><input id="e-min" type="number" min="1" max="120" value="${+a.min||5}">
+  <label class="f" for="e-type">Type</label><select id="e-type">${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${a.type===k?'selected':''}>${l}</option>`).join('')}</select>
+  <p class="f">Good when feeling</p><div class="chips" id="e-feels">${FEELS.map(([f,l])=>`<button type="button" class="chip" data-a="e-feel" data-v="${f}" aria-pressed="${(a.feels||[]).includes(f)}">${l}</button>`).join('')}</div>`}
+  <div data-show="video music"><label class="f" for="e-yt">YouTube link</label><input id="e-yt" type="url" value="${esc(a.yt?ytWatch(a.yt):'')}" placeholder="https://www.youtube.com/watch?v=…"></div>
+  ${isM?'':`<div data-show="link"><label class="f" for="e-url">Link</label><input id="e-url" type="url" value="${esc(a.url||'')}" placeholder="https://…"></div>
+  <div data-show="cues"><label class="f" for="e-cues">Steps, one per line: seconds then what to do</label><textarea id="e-cues" placeholder="40 March in place">${esc(cuesTxt)}</textarea></div>
+  <div data-show="journal"><label class="f" for="e-pr">Prompts, one per line</label><textarea id="e-pr">${esc(pr)}</textarea></div>
+  <div data-show="breath"><label class="f" for="e-pat">Breathing pattern</label><select id="e-pat">${[['sigh','Physiological sigh'],['box','Box 4-4-4-4'],['exhale','In 4, out 6'],['wake','Quick wake-up breaths']].map(([k,l])=>`<option value="${k}" ${a.pattern===k?'selected':''}>${l}</option>`).join('')}</select></div>
+  <label class="f" for="e-note">Note shown during it (optional)</label><input id="e-note" type="text" value="${esc(a.note||'')}">`}
+  <label class="f" for="e-by">Credit (optional)</label><input id="e-by" type="text" value="${esc(a.by||'')}">
+  <div class="row" style="margin-top:26px"><button class="btn main" type="submit">Save</button><button class="btn" type="button" data-a="sheet-close">Cancel</button>${a._new?'':`<button class="link" type="button" data-a="lib-del" data-v="${esc(a.id)}">Delete</button>`}</div>
+  </form>`);
+  const ed=$('#ed');ed._kind=a.kind;ed._new=!!a._new;ed._feels=[...(a.feels||[])];showKind();
+}
+function showKind(){const ed=$('#ed');if(!ed)return;const k=$('#e-kind')?.value||ed._kind;document.querySelectorAll('#ed [data-show]').forEach(d=>d.hidden=!d.dataset.show.split(' ').includes(k))}
+function saveEditor(){
+  const ed=$('#ed'),id=ed.dataset.id,old=byId(id)||{},kind=$('#e-kind')?.value||ed._kind;
+  const v=s=>($(s)?.value||'').trim();
+  const a={...old,id,name:v('#e-name')||'Untitled',kind,by:v('#e-by')};delete a._new;
+  if(kind==='music'){a.yt=ytId(v('#e-yt'))}
+  else{a.min=Math.max(1,Math.min(120,+v('#e-min')||5));a.when=v('#e-when')||'morning';a.type=v('#e-type');a.feels=ed._feels;a.note=v('#e-note');a.energy=a.energy||1;
+    if(kind==='video')a.yt=ytId(v('#e-yt'));
+    if(kind==='link')a.url=okUrl(v('#e-url'))?v('#e-url'):'';
+    if(kind==='cues'){a.cues=v('#e-cues').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d+)\s*s?\s+(.*)$/);return m?{s:+m[1],t:m[2]}:{s:60,t:l}})}
+    if(kind==='journal')a.prompts=v('#e-pr').split('\n').map(l=>l.trim()).filter(Boolean);
+    if(kind==='breath')a.pattern=v('#e-pat');}
+  const i=S.lib.findIndex(x=>x.id===id);if(i<0)S.lib.push(a);else S.lib[i]=a;
+  savePrefs();closeSheet();render();toast('Saved')}
+function sheet(html){const s=$('#sheet');s.innerHTML=`<div role="dialog" aria-modal="true">${html}</div>`;s.hidden=false;setTimeout(()=>s.querySelector('input,select,button')?.focus(),30)}
+function closeSheet(){const s=$('#sheet');s.hidden=true;s.innerHTML=''}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function confirmIn(text,yes){sheet(`<p style="font-size:18px">${esc(text)}</p><div class="row" style="margin-top:20px"><button class="btn main" id="cy">Yes</button><button class="btn" data-a="sheet-close">Cancel</button></div>`);$('#cy').onclick=()=>{closeSheet();yes()}}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  if(e.target.closest('#sheet')&&e.target===$('#sheet'))return closeSheet();
+  const a=b.dataset.a,v=b.dataset.v;
+  const sug=()=>suggestions()[+v];
+  switch(true){
+    case a==='time':ui.time=+v;ui.view=null;ui._scroll=!!ui.feel;render();break;
+    case a==='feel':ui.feel=v;ui.view=null;ui._scroll=!!ui.time;render();break;
+    case a==='shownote':ui.showNote=true;render();setTimeout(()=>$('#note')?.focus(),30);break;
+    case a==='begin-sug':{const s=sug();if(s)startRun(s.name,s.items,s.sound==='off'?'off':s.sound);break}
+    case a==='edit-sug':{const s=sug();ui.pick=s?s.items.map(x=>x.id):[];ui.sound=s?.sound||SOUND_FOR[ui.feel]||'pad';ui.view='build';scrollTo(0,0);render();break}
+    case a==='build':ui.pick=[];ui.sound=SOUND_FOR[ui.feel]||'pad';ui.view='build';scrollTo(0,0);render();break;
+    case a==='showall':ui.showAll=!ui.showAll;render();break;
+    case a==='pick':{const i=ui.pick.indexOf(v);i<0?ui.pick.push(v):ui.pick.splice(i,1);const y=scrollY;render();scrollTo(0,y);break}
+    case a==='begin-build'||a==='save-build':{const nm=($('#favname')?.value||'').trim();ui.sound=$('#snd')?.value||ui.sound;
+      if(nm||a==='save-build'){S.favs.push({id:'f'+Date.now(),name:nm||'My routine',items:[...ui.pick],sound:ui.sound,mode:ui.mode||'morning'});savePrefs();toast('Saved to favorites')}
+      ui.favName='';if(a==='begin-build')startRun(nm||'Your mix',ui.pick.map(byId),ui.sound);else{ui.view=null;render()}break}
+    case a==='begin-fav':{const f=S.favs.find(x=>x.id===v);if(f)startRun(f.name,f.items.map(byId),f.sound);break}
+    case a==='home':ui.view=null;location.hash='#'+(ui.mode||'morning');render();scrollTo(0,0);break;
+    case a==='clearview':ui.view=null;break;
+    case a==='pause':{const r=ui.run;r.paused=!r.paused;if(!r.paused)r.endAt=Date.now()+r.left*1000;drawStep(true);break}
+    case a==='next':advance();break;
+    case a==='end':confirmIn('End the routine here and check in?',()=>{const r=ui.run;if(r&&(r.total-r.left)>=30)r.done.push(r.items[r.i].id);finishRun()});break;
+    case a.startsWith('c-'):{const c=ui.check;
+      if(a==='c-after')c.after=c.after===v?null:v;
+      else if(a==='c-bed')c.bed=c.bed===v?null:v;
+      else if(a==='c-sleep')c.sleep=c.sleep===v?null:v;
+      else if(a==='c-stress'){if(v==='none')c.stress=c.stress.includes('none')?[]:['none'];else{c.stress=c.stress.filter(s=>s!=='none');const i=c.stress.indexOf(v);i<0?c.stress.push(v):c.stress.splice(i,1)}}
+      else if(a.startsWith('c-x:')){const k=a.slice(4);if(c.x[k]===v)delete c.x[k];else c.x[k]=v}
+      else if(a==='c-save'){c.stressNote=($('#snote')?.value||'').trim();return saveCheck(false)}
+      else if(a==='c-skip')return saveCheck(true);
+      const y=scrollY;render();scrollTo(0,y);break}
+    case a==='lib-new':editor({id:'u'+Date.now(),name:'',kind:'cues',min:5,type:'move',when:ui.mode||'morning',feels:ui.feel?[ui.feel]:[],_new:true});break;
+    case a==='mus-new':editor({id:'mu'+Date.now(),name:'',kind:'music',_new:true});break;
+    case a==='lib-edit':{const x=byId(v);if(x)editor(x);break}
+    case a==='lib-del':confirmIn('Delete this from your library?',()=>{S.lib=S.lib.filter(x=>x.id!==v);if(SEED.some(x=>x.id===v)&&!S.removed.includes(v))S.removed.push(v);S.favs.forEach(f=>f.items=f.items.filter(i=>i!==v));savePrefs();render();toast('Deleted')});break;
+    case a==='e-feel':{const ed=$('#ed'),i=ed._feels.indexOf(v);i<0?ed._feels.push(v):ed._feels.splice(i,1);b.setAttribute('aria-pressed',i<0);break}
+    case a==='sheet-close':closeSheet();break;
+    case a==='fav-del':confirmIn('Remove this saved routine?',()=>{S.favs.splice(+v,1);savePrefs();render()});break;
+    case a==='meds':S.settings.meds=!S.settings.meds;savePrefs();b.setAttribute('aria-pressed',S.settings.meds);break;
+    case a==='copy':{const t=JSON.stringify(S);navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>{$('#paste').value=t;toast('Select the text below and copy it')});break}
+    case a==='restore':{try{const d=JSON.parse($('#paste').value);if(!Array.isArray(d.lib))throw 0;confirmIn('Replace everything with this backup?',()=>{S={...fresh(),...d};S.updated=Date.now();persist();pushPrefs();S.mornings.forEach(m=>db&&base&&db.doc(base+m.id).set(m).catch(()=>{}));render();toast('Restored')})}catch(x){toast('That backup could not be read')}break}
+    case a==='reset-lib':confirmIn('Put back the starter library? Your own additions and edits will go.',()=>{S.lib=fresh().lib;S.removed=[];savePrefs();render();toast('Starter library restored')});break;
+  }
+});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('submit',e=>{if(e.target.id==='ed'){e.preventDefault();saveEditor()}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='e-kind')showKind();
+  if(t.id==='snd')ui.sound=t.value;
+  if(t.id==='rsnd'&&ui.run){ui.run.sound=t.value;drawStep(true)}
+  if(t.id==='worthy'){const u=t.value.trim();if(u&&!okUrl(u)){toast('Links need to start with https://');return}S.settings.worthy=u;savePrefs();toast('Saved')}});
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='note')ui.note=t.value;
+  if(t.id==='favname')ui.favName=t.value;
+  if(t.id==='dump'&&ui.run)ui.run.dump=t.value;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
+addEventListener('hashchange',()=>{if(ui.run)return;ui.check=null;const r=route();if(r!=='morning'&&r!=='evening')ui.view=null;else if(r!==ui.mode)ui.view=null;render();scrollTo(0,0)});
+$('#viz').addEventListener('click',e=>{if(!okUrl(S.settings.worthy)){e.preventDefault();location.hash='#library';setTimeout(()=>{$('#worthy')?.focus();toast('Paste your Worthy Mindset link here')},80)}});
+
+/* keep picks through a page refresh */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({time:ui.time,feel:ui.feel,note:ui.note}));
+const boot=d=>{if(d&&typeof d==='object'){if(TIMES.includes(d.time))ui.time=d.time;if(FN[d.feel])ui.feel=d.feel;if(typeof d.note==='string')ui.note=d.note}render()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
