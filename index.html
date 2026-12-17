@@ -194,6 +194,10 @@ html{background:#a2b3c8 linear-gradient(180deg,#a2b3c8 0%,#b8cad5 30%,#cadae2 58
 html.ev{background:#5d6d84 linear-gradient(180deg,#5d6d84 0%,#7f8c9c 30%,#aebdcf 58%,#b2bdca 100%) fixed}
 .btn.soft{border-color:rgba(79,97,118,.45)}
 body[data-mode=evening] .btn.soft{border-color:rgba(71,83,101,.45)}
+
+/* pop-up windows: taller, soft blurred backdrop */
+.sheet{background:rgba(120,140,165,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.sheet>div{max-height:calc(100vh - 24px - env(safe-area-inset-top));max-height:calc(100dvh - 24px - env(safe-area-inset-top));box-shadow:0 -6px 30px rgba(50,70,95,.12)}
 </style>
 </head>
 <body>
