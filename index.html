@@ -278,15 +278,15 @@ const SEED=[
 /* ---------- storage: local cache + private db sync ---------- */
 const LS='morning-menu-v1';
 const SEEDV=2;
-const fresh=()=>({lib:SEED.map(a=>JSON.parse(JSON.stringify(a))),favs:[],settings:{worthy:'',meds:false},mornings:[],evenings:[],removed:[],seedV:SEEDV,updated:0});
+const fresh=()=>({lib:SEED.map(a=>JSON.parse(JSON.stringify(a))),favs:[],myBf:[],settings:{worthy:'',meds:false},mornings:[],evenings:[],removed:[],seedV:SEEDV,updated:0});
 let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
 if(!S||!Array.isArray(S.lib))S=fresh();
-S.favs=S.favs||[];S.mornings=S.mornings||[];S.evenings=S.evenings||[];S.removed=S.removed||[];S.settings=S.settings||{worthy:'',meds:false};
+S.favs=S.favs||[];S.myBf=S.myBf||[];S.mornings=S.mornings||[];S.evenings=S.evenings||[];S.removed=S.removed||[];S.settings=S.settings||{worthy:'',meds:false};
 function migrate(){if((S.seedV||1)>=SEEDV)return false;const have=new Set(S.lib.map(a=>a.id));SEED.forEach(a=>{const x=S.lib.find(y=>y.id===a.id);if(x){if(a.when&&!x.when)x.when=a.when}else if(!S.removed.includes(a.id))S.lib.push(JSON.parse(JSON.stringify(a)))});S.seedV=SEEDV;return true}
 if(migrate()){S.updated=Date.now();try{localStorage.setItem('morning-menu-v1',JSON.stringify(S))}catch(e){}}
 let db=null,base='',pT=0;
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
-const prefsDoc=()=>({lib:S.lib,favs:S.favs,settings:S.settings,removed:S.removed,seedV:S.seedV||1,updated:S.updated});
+const prefsDoc=()=>({lib:S.lib,favs:S.favs,myBf:S.myBf,settings:S.settings,removed:S.removed,seedV:S.seedV||1,updated:S.updated});
 async function pushPrefs(){if(!db||!base)return;try{await db.doc(base+'prefs').set(prefsDoc())}catch(e){}}
 function savePrefs(){S.updated=Date.now();persist();clearTimeout(pT);pT=setTimeout(pushPrefs,700)}
 function saveMorning(r){const L=r.id[0]==='e'?S.evenings:S.mornings;const i=L.findIndex(m=>m.id===r.id);if(i<0)L.push(r);else L[i]=r;persist();if(db&&base)db.doc(base+r.id).set(r).catch(()=>{})}
@@ -299,7 +299,7 @@ function saveMorning(r){const L=r.id[0]==='e'?S.evenings:S.mornings;const i=L.fi
     db=d;base='data/users/'+id+'/';
     const remote={};(snap.docs||[]).forEach(x=>{remote[x.id]=x.data()});
     const rp=remote.prefs;
-    if(rp&&(rp.updated||0)>(S.updated||0)){if(Array.isArray(rp.lib))S.lib=JSON.parse(JSON.stringify(rp.lib));S.favs=JSON.parse(JSON.stringify(rp.favs||[]));S.settings={...S.settings,...(rp.settings||{})};S.removed=[...(rp.removed||[])];S.seedV=rp.seedV||1;S.updated=rp.updated;if(migrate())S.updated=Date.now()}
+    if(rp&&(rp.updated||0)>(S.updated||0)){if(Array.isArray(rp.lib))S.lib=JSON.parse(JSON.stringify(rp.lib));S.favs=JSON.parse(JSON.stringify(rp.favs||[]));S.myBf=JSON.parse(JSON.stringify(rp.myBf||[]));S.settings={...S.settings,...(rp.settings||{})};S.removed=[...(rp.removed||[])];S.seedV=rp.seedV||1;S.updated=rp.updated;if(migrate())S.updated=Date.now()}
     const have=new Set(S.mornings.map(m=>m.id));
     S.evenings.forEach(m=>have.add(m.id));
     for(const k in remote)if((k[0]==='m'||k[0]==='e')&&k!=='prefs'&&!have.has(k))(k[0]==='e'?S.evenings:S.mornings).push(JSON.parse(JSON.stringify(remote[k])));
@@ -588,10 +588,13 @@ const BF=[
 {h:'Grab and go',s:'Under 2 minutes, for the hardest mornings',f:[['Greek yogurt with blueberries and walnuts','~18 g','A 170 g pot gives about 17 g of protein; nuts add fat.'],['Two boiled eggs and a piece of fruit','~13 g','Boil a batch on Sunday.'],['Smoothie jar: frozen spinach, blueberries, Greek yogurt, chia, nut butter','~20 g','Prepped and frozen. Add milk and blend.'],['Overnight oats with Greek yogurt and chia','~15 g','Oats give slow fiber, yogurt the protein.'],['Cottage cheese with berries and pumpkin seeds','~16 g','Half a cup of cottage cheese gives about 12 to 14 g.'],['Two egg muffins from the batch','~12 g','Reheat for 30 seconds or eat cold.']]},
 {h:'Five minutes',s:'A little energy to spare',f:[['Smoked salmon on whole-grain toast with avocado','~20 g','Omega-3 plus healthy fat and fiber.'],['Microwave egg mug with spinach and feta','~15 g','Whisk two eggs in a mug, 90 seconds.'],['Sardines or tuna on rye with tomato','~20 g','Canned fish is cheap and keeps forever.'],['Whole-grain toast with nut butter and a boiled egg','~14 g','Warm and simple.']]},
 {h:'Cooked',s:'Slow mornings or weekends',f:[['Spinach and feta scramble with whole-grain toast','~22 g','Eggs and spinach in one pan.'],['Shakshuka with eggs and chickpeas','~20 g','Make a pan and reheat it for two more days.'],['Salmon and egg bowl with greens and quinoa','~30 g','Great use for leftover salmon.'],['Savory oats with a soft egg and greens','~16 g','Like porridge, but steadier.']]}];
-function vBreakfast(){return `<header><p class="date">Pescatarian, sorted by effort</p><h1>Breakfast</h1></header>
-  ${BF.map(t=>`<section class="card"><h2>${t.h}</h2><p class="small" style="margin-bottom:10px">${t.s}</p>${t.f.map(([n,p,s])=>`<div class="food"><span>${n}</span><span class="p">${p} protein</span><small>${s}</small></div>`).join('')}</section>`).join('')}
+function vBreakfast(){return `<header><p class="date">Pescatarian, sorted by effort</p><h1>ADD Support Breakfasts</h1></header>
+  ${BF.map((t,ti)=>`<section class="card"><h2>${t.h}</h2><p class="small" style="margin-bottom:10px">${t.s}</p>${t.f.map(([n,p,s])=>`<div class="food"><span>${n}</span><span class="p">${p} protein</span><small>${s}</small></div>`).join('')}${S.myBf.filter(b=>+b.tier===ti).map(b=>`<div class="food"><span>${esc(b.name)}</span><span class="p">${b.protein?esc(b.protein)+' protein':''}</span><small>${b.note?esc(b.note)+' · ':''}Yours · <button class="link" style="min-height:0;padding:0;font-size:13px" data-a="bf-edit" data-v="${esc(b.id)}">Edit</button></small></div>`).join('')}</section>`).join('')}
   <section class="card side"><h2>Sunday prep</h2><p>About 30 minutes. Boil 6 eggs. Fill 3 smoothie jars (frozen spinach, blueberries, Greek yogurt, chia, nut butter) and freeze them. Make 3 overnight-oat jars. Bake a tray of 12 egg muffins. That covers most weekday mornings with almost no decisions.</p>
-  <p class="small">Protein, healthy fat and fiber is the sensible aim. There are no good trials of specific breakfasts for ADHD, so none of this is a treatment. If you take a stimulant, eating before or as you take it is often easier; check timing with your prescriber. Protein amounts are approximate.</p></section>`}
+  <p class="small">Protein, healthy fat and fiber is the sensible aim. There are no good trials of specific breakfasts for ADHD, so none of this is a treatment. If you take a stimulant, eating before or as you take it is often easier; check timing with your prescriber. Protein amounts are approximate.</p></section>
+  <div class="row" style="justify-content:center;margin-top:8px"><button class="btn main" data-a="bf-add">Add</button></div>`}
+const BFT=['Grab and go','Five minutes','Cooked'];
+function bfEditor(b){sheet(`<h2>${b._new?'Add a breakfast':'Edit breakfast'}</h2><form id="bfed" data-id="${esc(b.id)}"><label class="f" for="bf-name">Breakfast</label><input id="bf-name" type="text" required value="${esc(b.name||'')}" placeholder="Tuna and avocado on rye"><label class="f" for="bf-tier">Effort</label><select id="bf-tier">${BFT.map((t,i)=>`<option value="${i}" ${+b.tier===i?'selected':''}>${t}</option>`).join('')}</select><label class="f" for="bf-pro">Protein (optional)</label><input id="bf-pro" type="text" value="${esc(b.protein||'')}" placeholder="~20 g"><label class="f" for="bf-note">Note (optional)</label><input id="bf-note" type="text" value="${esc(b.note||'')}"><div class="row" style="margin-top:26px"><button class="btn main" type="submit">Save</button><button class="btn" type="button" data-a="sheet-close">Cancel</button>${b._new?'':`<button class="link" type="button" data-a="bf-del" data-v="${esc(b.id)}">Delete</button>`}</div></form>`)}
 
 /* ---------- library ---------- */
 function vLibrary(){
@@ -693,6 +696,9 @@ document.addEventListener('click',e=>{
     case a==='lib-del':confirmIn('Delete this from your library?',()=>{S.lib=S.lib.filter(x=>x.id!==v);if(SEED.some(x=>x.id===v)&&!S.removed.includes(v))S.removed.push(v);S.favs.forEach(f=>f.items=f.items.filter(i=>i!==v));savePrefs();render();toast('Deleted')});break;
     case a==='e-feel':{const ed=$('#ed'),i=ed._feels.indexOf(v);i<0?ed._feels.push(v):ed._feels.splice(i,1);b.setAttribute('aria-pressed',i<0);break}
     case a==='sheet-close':closeSheet();break;
+    case a==='bf-add':bfEditor({id:'bf'+Date.now(),tier:0,_new:true});break;
+    case a==='bf-edit':{const x=S.myBf.find(y=>y.id===v);if(x)bfEditor(x);break}
+    case a==='bf-del':confirmIn('Delete this breakfast?',()=>{S.myBf=S.myBf.filter(y=>y.id!==v);savePrefs();render()});break;
     case a==='fav-del':confirmIn('Remove this saved routine?',()=>{S.favs.splice(+v,1);savePrefs();render()});break;
     case a==='meds':S.settings.meds=!S.settings.meds;savePrefs();b.setAttribute('aria-pressed',S.settings.meds);break;
     case a==='copy':{const t=JSON.stringify(S);navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>{$('#paste').value=t;toast('Select the text below and copy it')});break}
@@ -701,7 +707,8 @@ document.addEventListener('click',e=>{
   }
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-document.addEventListener('submit',e=>{if(e.target.id==='ed'){e.preventDefault();saveEditor()}});
+document.addEventListener('submit',e=>{if(e.target.id==='ed'){e.preventDefault();saveEditor()}
+  if(e.target.id==='bfed'){e.preventDefault();const id=e.target.dataset.id,v=q=>($(q)?.value||'').trim();const b={id,name:v('#bf-name')||'Breakfast',tier:+v('#bf-tier')||0,protein:v('#bf-pro'),note:v('#bf-note')};const i=S.myBf.findIndex(y=>y.id===id);if(i<0)S.myBf.push(b);else S.myBf[i]=b;savePrefs();closeSheet();render();toast('Saved')}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='e-kind')showKind();
   if(t.id==='snd')ui.sound=t.value;
