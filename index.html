@@ -192,6 +192,8 @@ header{margin-bottom:40px}
 body{background:none!important}
 html{background:#a2b3c8 linear-gradient(180deg,#a2b3c8 0%,#b8cad5 30%,#cadae2 58%,#e4ebf0 100%) fixed}
 html.ev{background:#5d6d84 linear-gradient(180deg,#5d6d84 0%,#7f8c9c 30%,#aebdcf 58%,#b2bdca 100%) fixed}
+.btn.soft{border-color:rgba(79,97,118,.45)}
+body[data-mode=evening] .btn.soft{border-color:rgba(71,83,101,.45)}
 </style>
 </head>
 <body>
@@ -432,7 +434,7 @@ function vMorning(){
     ${chips(TIMES.map(t=>[t,t===60?'1 hour':t+' min']),ui.time,'time')}
     <p class="q">How am I feeling?</p>
     ${chips(FEELS.map(f=>[f[0],f[1]]),ui.feel,'feel')}
-    ${ui.showNote||ui.note?`<label class="f" for="note">${ev?'Anything to note?':'Anything to note? Sleep, body, mood'}</label><textarea id="note" placeholder="${ev?'Long day, sore neck…':'Slept badly, sore back…'}">${esc(ui.note)}</textarea>`:`<button class="btn" data-a="shownote" style="margin-top:4px">${ev?'Add a note':'Add a note (sleep, anything)'}</button>`}
+    ${ui.showNote||ui.note?`<label class="f" for="note">${ev?'Anything to note?':'Anything to note? Sleep, body, mood'}</label><textarea id="note" placeholder="${ev?'Long day, sore neck…':'Slept badly, sore back…'}">${esc(ui.note)}</textarea>`:`<button class="btn soft" data-a="shownote" style="margin-top:4px">${ev?'Add a note':'Add a note (sleep, anything)'}</button>`}
   </section>
   <div id="sugs">${ui.time&&ui.feel?`
     <div class="sec"><h2>Pick one</h2><p>${esc(FN[ui.feel])}, ${ui.time===60?'1 hour':ui.time+' minutes'}</p></div>
