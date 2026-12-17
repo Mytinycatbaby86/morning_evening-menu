@@ -194,6 +194,7 @@ html{background:#a2b3c8 linear-gradient(180deg,#a2b3c8 0%,#b8cad5 30%,#cadae2 58
 html.ev{background:#5d6d84 linear-gradient(180deg,#5d6d84 0%,#7f8c9c 30%,#aebdcf 58%,#b2bdca 100%) fixed}
 .btn.soft{border-color:rgba(79,97,118,.45)}
 body[data-mode=evening] .btn.soft{border-color:rgba(71,83,101,.45)}
+details.more>summary{list-style:none;display:inline-flex;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--ink);border:1px solid rgba(79,97,118,.45);background:rgba(255,255,255,.6);padding:0 18px;margin-top:8px}details.more>summary::-webkit-details-marker{display:none}details.more>summary::after{content:'+';margin-left:10px;font-size:14px}details.more[open]>summary::after{content:'–'}
 
 /* pop-up windows: taller, soft blurred backdrop */
 .sheet{background:rgba(120,140,165,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -562,27 +563,33 @@ const BEDS=[['b10','Before 10',21.75],['b11','10–11',22.5],['b12','11–12',23
 const STRESS=[['work','Work'],['money','Money'],['people','People'],['health','Health'],['todos','To-dos'],['none','Nothing much']];
 const EXTRAS=[['cycle','Cycle phase',[['period','Period'],['after','After period'],['mid','Mid-cycle'],['before','Before period'],['na','Not tracking']]],['caf','Caffeine after 2 pm yesterday?',[['y','Yes'],['n','No']]],['screens','Screens in bed?',[['none','None'],['little','A little'],['lot','Scrolled a lot']]],['water','Water before your routine?',[['y','Yes'],['n','No']]],['protein','Breakfast with protein?',[['y','Yes'],['n','No'],['later','Not yet']]],['meds','Medication',[['ontime','On time'],['late','Late'],['skipped','Skipped'],['nottoday','Not today']]]];
 function vCheck(){const c=ui.check;
-  return `<header><p class="date">Done. Nice.</p><h1>How do you feel now?</h1></header>
+  return `<header><p class="date">${c.edit?'Change your answers':'Done. Nice.'}</p><h1>${c.edit?'Today\'s check-in':'How do you feel now?'}</h1></header>
   <section class="card">
+    ${c.edit?`<p class="q">How you felt before</p>${chips(FEELS.map(f=>[f[0],f[1]]),c.before,'c-before')}<label class="f" for="cnote">Note</label><textarea id="cnote" placeholder="Slept badly, sore back…">${esc(c.note)}</textarea><p class="q" style="margin-top:28px">How you felt after</p>`:''}
     ${chips(FEELS.map(f=>[f[0],f[1]]),c.after,'c-after')}
     <p class="q" style="margin-top:28px">Bedtime last night</p>${chips(BEDS.map(b=>[b[0],b[1]]),c.bed,'c-bed')}
     <p class="q">How did you sleep?</p>${chips([['rough','Rough'],['okay','Okay'],['restful','Restful']],c.sleep,'c-sleep')}
     <p class="q">Anything weighing on you?</p>${chips(STRESS,c.stress,'c-stress',true)}
     ${c.stress.length&&!c.stress.includes('none')?`<input id="snote" type="text" placeholder="A word about it (optional)" value="${esc(c.stressNote)}" style="margin-top:-12px;margin-bottom:24px">`:''}
-    <details ${Object.keys(c.x).length?'open':''}><summary>A few more, if you like</summary>
+    <details class="more" ${c.edit||Object.keys(c.x).length?'open':''}><summary>Bonus questions</summary>
       ${EXTRAS.filter(e=>e[0]!=='meds'||S.settings.meds).map(([k,l,o])=>`<p class="q" style="margin-top:16px">${l}</p>${chips(o,c.x[k],'c-x:'+k)}`).join('')}
     </details>
-    <div class="row" style="margin-top:28px"><button class="btn main" data-a="c-save">Save</button><button class="link" data-a="c-skip">Skip today</button></div>
+    <div class="row" style="margin-top:28px"><button class="btn main" data-a="c-save">Save</button>${c.edit?'<button class="link" data-a="c-cancel">Cancel</button>':'<button class="link" data-a="c-skip">Skip today</button>'}</div>
   </section>`}
+const todayMs=()=>S.mornings.filter(m=>m.date===todayKey()&&m.mode!=='evening');
+function editCheck(id){const r=S.mornings.find(m=>m.id===id);if(!r)return;ui.check={rec:r,edit:true,back:route(),before:r.before||null,note:r.note||'',after:r.after||null,bed:r.bed||null,sleep:r.sleep||null,stress:[...(r.stress||[])],stressNote:r.stressNote||'',x:{...(r.x||{})}};scrollTo(0,0);render()}
+function todayCard(){const t=todayMs();if(!t.length)return'';const fl=k=>(FEELS.find(f=>f[0]===k)||[,'–'])[1];
+  return `<section class="card side"><h2>Today</h2>${t.map(m=>`<div class="row end" style="margin-top:12px"><span>${new Date(m.start).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}: ${esc(fl(m.before))} → ${m.after?esc(fl(m.after)):'no check-in yet'}</span><button class="btn soft" data-a="c-edit" data-v="${esc(m.id)}">${m.after?'Change answers':'Check in'}</button></div>`).join('')}</section>`}
 function saveCheck(skip){const c=ui.check,r=c.rec;
-  if(!skip){r.after=c.after;r.bed=c.bed;r.sleep=c.sleep;r.stress=c.stress;if(c.stressNote)r.stressNote=c.stressNote;r.x=c.x;
+  if(!skip){if(c.edit){r.before=c.before;r.note=($('#cnote')?.value||'').trim()}r.after=c.after;r.bed=c.bed;r.sleep=c.sleep;r.stress=c.stress;if(c.stressNote)r.stressNote=c.stressNote;r.x=c.x;
     const b=BEDS.find(x=>x[0]===c.bed);if(b){const d=new Date(r.start),st=d.getHours()+d.getMinutes()/60;r.hours=Math.round((((st-b[2])%24+24)%24)*2)/2}}
+  if(c.edit){saveMorning(r);ui.check=null;ui.view=null;location.hash='#'+(c.back||'insights');render();scrollTo(0,0);return}
   saveMorning(r);ui.check=null;ui.view='done';ui.feel=null;ui.time=null;ui.note='';ui.showNote=false;location.hash='#morning';render()}
 function vDone(){const n=S.mornings.filter(m=>m.after).length;
   return `<header><p class="date">Saved</p><h1>That counts</h1></header>
   <section class="card" style="text-align:center"><p>${n>=5?'Your insights have something new to look at.':`${n} of 5 check-ins before insights start showing patterns.`}</p>
   <div class="row" style="justify-content:center;margin-top:20px"><a class="btn main" href="#breakfast" data-a="clearview">Breakfast ideas</a><a class="btn" href="#insights" data-a="clearview">Insights</a></div>
-  <button class="link" data-a="home" style="margin-top:12px">Back to the start</button></section>`}
+  <button class="link" data-a="home" style="margin-top:12px">Back to the start</button>${todayMs().length?`<button class="link" data-a="c-edit" data-v="${esc(todayMs().slice(-1)[0].id)}" style="margin-top:4px">Change today's answers</button>`:''}</section>`}
 
 function vEDone(){return `<header><p class="date">Done</p><h1>Lights low</h1><p class="sub">Tomorrow is set up. Head to bed while it's easy.</p></header>
   <section class="card" style="text-align:center"><p>Your water, clothes and breakfast are waiting for morning-you.</p><button class="link" data-a="home">Back</button></section>`}
@@ -591,7 +598,7 @@ const lifted=m=>VAL[m.after]>VAL[m.before]||(VAL[m.after]>=4&&VAL[m.before]>=4);
 const good=f=>VAL[f]>=3;
 function vInsights(){
   const ms=S.mornings.filter(m=>m.before&&m.after);
-  const head=`<header><p class="date">What your mornings show</p><h1>Insights</h1></header>`;
+  const head=`<header><p class="date">What your mornings show</p><h1>Insights</h1></header>`+todayCard();
   if(ms.length<5)return head+`<section class="card"><p>Patterns appear after 5 check-ins, so they mean something. You have ${ms.length} so far.</p><div class="bar"><i style="width:${ms.length*20}%"></i></div><p class="small" style="margin-top:14px">Skipped days don't count against anything. There are no streaks here.</p></section>`;
   const out=[];
   const pct=(a,b)=>Math.round(a/b*100);
@@ -731,7 +738,11 @@ document.addEventListener('click',e=>{
     case a==='next':advance();break;
     case a==='end':confirmIn('End the routine here and check in?',()=>{const r=ui.run;if(r&&(r.total-r.left)>=30)r.done.push(r.items[r.i].id);finishRun()});break;
     case a.startsWith('c-'):{const c=ui.check;
-      if(a==='c-after')c.after=c.after===v?null:v;
+      if(a==='c-edit')return editCheck(v);
+      if(a==='c-cancel'){const b=c.back;ui.check=null;location.hash='#'+(b||'insights');render();return}
+      if(c.edit&&$('#cnote'))c.note=$('#cnote').value;
+      if(a==='c-before')c.before=c.before===v?null:v;
+      else if(a==='c-after')c.after=c.after===v?null:v;
       else if(a==='c-bed')c.bed=c.bed===v?null:v;
       else if(a==='c-sleep')c.sleep=c.sleep===v?null:v;
       else if(a==='c-stress'){if(v==='none')c.stress=c.stress.includes('none')?[]:['none'];else{c.stress=c.stress.filter(s=>s!=='none');const i=c.stress.indexOf(v);i<0?c.stress.push(v):c.stress.splice(i,1)}}
