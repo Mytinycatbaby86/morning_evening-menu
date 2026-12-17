@@ -253,7 +253,7 @@ const TYPES={breath:'Breathing',tapping:'Tapping',rest:'Deep rest',sound:'Sound 
 const CAT={breath:'calm',tapping:'calm',rest:'calm',sound:'calm',qigong:'move',yoga:'move',mobility:'move',move:'move',stretch:'move',light:'light',journal:'mind',brain:'mind',dim:'cue',shutdown:'cue',prep:'cue',body:'calm',quiet:'calm',worry:'mind'};
 const MOVING=['qigong','yoga','mobility','move','stretch','light'];
 const KINDS={video:'YouTube video',link:'Link (opens in a new tab)',cues:'Timed steps',breath:'Breathing guide',journal:'Journal prompts',sound:'Sound bath'};
-const SOUNDS={off:'No sound',pad:'Soft pad',rain:'Gentle rain',window:'Rain on a window',roof:'Steady rain on a roof',thunder:'Rain with distant thunder',bowls:'Singing bowls'};
+const SOUNDS={off:'No sound',pad:'Soft pad',rain:'Light rain',window:'Rain on a window',heavy:'Heavy rain',storm:'Thunder with light rain',stormwin:'Thunder with rain on a window',bowls:'Singing bowls'};
 const BREATHS={sigh:[['Breathe in through your nose',2],['Sip in a little more',1],['Long, slow breath out',6]],box:[['Breathe in',4],['Hold',4],['Breathe out',4],['Hold',4]],exhale:[['Breathe in',4],['Breathe out slowly',6]],wake:[['Quick breath in',2],['Quick breath out',2]]};
 const C=(s,t)=>({s,t});
 const SEED=[
@@ -397,25 +397,14 @@ function ac(){unmute();if(!AC){const K=window.AudioContext||window.webkitAudioCo
 function tone(a,dest,f,vol,dur){const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(dest);o.start(t);o.stop(t+dur+.1)}
 function chime(){const a=ac();if(!a)return;tone(a,dst(a),528,.07,2.4);tone(a,dst(a),792,.03,1.8)}
 function bowl(a,dest){const b=[196,220,261.6,293.7,329.6][Math.random()*5|0];tone(a,dest,b,.09,9);tone(a,dest,b*2.76,.03,6);tone(a,dest,b*5.4,.012,4)}
-function stopBg(){if(!bg)return;const {nodes,timer,out,t2}=bg;bg=null;clearInterval(timer);clearTimeout(t2);try{const t=AC.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+1.2)}catch(e){}setTimeout(()=>nodes.forEach(n=>{try{n.stop&&n.stop();n.disconnect()}catch(e){}}),1400)}
-/* rain: a soft bed plus individual drops (short ticks and little water plinks), scattered left and right */
-const RAINS={
-  rain:{bed:.05,bedHp:500,bedLp:5000,rate:22,tick:.09,tickF:[2200,6500],plink:.18,plinkV:.05},
-  window:{bed:.022,bedHp:900,bedLp:6000,rate:9,tick:.13,tickF:[3000,8000],plink:.35,plinkV:.06},
-  roof:{bed:.11,bedHp:250,bedLp:3500,rate:70,tick:.06,tickF:[900,3500],plink:.06,plinkV:.035},
-  thunder:{bed:.07,bedHp:350,bedLp:4200,rate:30,tick:.075,tickF:[1800,5500],plink:.12,plinkV:.045,thunder:1}};
-const NB={};
-function noiseBuf(a,type,secs){const k=type+secs;if(NB[k]&&NB[k].sampleRate===a.sampleRate)return NB[k];const n=a.sampleRate*secs|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);let b0=0,b1=0,b2=0,last=0;
-  for(let i=0;i<n;i++){const w=Math.random()*2-1;if(type==='pink'){b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;d[i]=(b0+b1+b2+w*.1848)*.18}else if(type==='brown'){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w}
-  const f=Math.min(n,a.sampleRate*.05|0);for(let i=0;i<f;i++){const m=i/f;d[i]=d[i]*m+d[n-f+i]*(1-m)}return NB[k]=b}
-function pan(a,node,p){if(!a.createStereoPanner)return node;const s=a.createStereoPanner();s.pan.value=p;node.connect(s);return s}
-function drop(a,out,nb,R,t){const p=Math.random()*1.6-.8,v=.4+Math.random()*.6;
-  if(Math.random()<R.plink){const o=a.createOscillator(),g=a.createGain(),f=900+Math.random()*2200,d=.03+Math.random()*.06;o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*(1.4+Math.random()*.8),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(R.plinkV*v,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);pan(a,g,p).connect(out);o.start(t);o.stop(t+d+.02);return}
-  const s=a.createBufferSource(),bp=a.createBiquadFilter(),g=a.createGain(),d=.008+Math.random()*.03;s.buffer=nb;bp.type='bandpass';bp.frequency.value=R.tickF[0]+Math.random()*(R.tickF[1]-R.tickF[0]);bp.Q.value=1.5+Math.random()*3;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(R.tick*v,t+.001);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(bp).connect(g);pan(a,g,p).connect(out);s.start(t,Math.random()*.9,d+.02)}
-function thunder(a,out){const t=a.currentTime,s=a.createBufferSource(),lp=a.createBiquadFilter(),g=a.createGain(),dur=5+Math.random()*4;s.buffer=noiseBuf(a,'brown',4);s.loop=true;lp.type='lowpass';lp.frequency.setValueAtTime(260,t);lp.frequency.linearRampToValueAtTime(90,t+dur);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+1.2+Math.random());g.gain.linearRampToValueAtTime(.08,t+dur*.5);g.gain.linearRampToValueAtTime(0,t+dur);s.connect(lp).connect(g);pan(a,g,Math.random()-.5).connect(out);s.start(t);s.stop(t+dur+.1)}
+function stopBg(){if(!bg)return;const {nodes,timer,out}=bg;bg=null;clearInterval(timer);try{const t=AC.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(0,t+1.2)}catch(e){}setTimeout(()=>nodes.forEach(n=>{try{n.stop&&n.stop();n.disconnect()}catch(e){}}),1400)}
+/* rain and thunder: real recordings (CC0 / Pixabay licence, via the open-source Moodist project), looped gaplessly */
+const REC={rain:[['light-rain',1]],window:[['rain-on-window',1]],heavy:[['heavy-rain',.9]],storm:[['thunder',.9],['light-rain',.7]],stormwin:[['thunder',.9],['rain-on-window',.7]]};
+const SALIAS={roof:'heavy',thunder:'storm'};
+const RBUF={};
+function loadRec(a,name){if(!RBUF[name])RBUF[name]=fetch('sounds/'+name+'.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).catch(e=>{delete RBUF[name];throw e});return RBUF[name]}
 function setBg(kind){
+  kind=SALIAS[kind]||kind;
   if(kind===bgKind&&(bg||kind==='off'))return;stopBg();bgKind=kind;if(kind==='off'||!SOUNDS[kind])return;
   const a=ac();if(!a)return;const out=a.createGain(),t=a.currentTime;out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(1,t+3);out.connect(dst(a));
   const nodes=[out];let timer=0;
@@ -423,12 +412,8 @@ function setBg(kind){
   if(kind==='pad'){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(out);nodes.push(lp);
     [130.8,196,261.6,329.6].forEach((f,i)=>[-5,5].forEach(dt=>{const o=a.createOscillator(),g=a.createGain();o.type=i?'sine':'triangle';o.frequency.value=f;o.detune.value=dt;g.gain.value=.022;o.connect(g).connect(lp);o.start();nodes.push(o,g)}));
     const l=a.createOscillator(),lg=a.createGain();l.frequency.value=.07;lg.gain.value=350;l.connect(lg).connect(lp.frequency);l.start();nodes.push(l,lg)}
-  if(RAINS[kind]){const R=RAINS[kind],ro=a.createGain();ro.gain.value=4;ro.connect(out);nodes.push(ro);
-    const bed=a.createBufferSource();bed.buffer=noiseBuf(a,'pink',6);bed.loop=true;const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=R.bedHp;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=R.bedLp;const bg2=a.createGain();bg2.gain.value=R.bed;bed.connect(hp).connect(lp).connect(bg2).connect(ro);bed.start();nodes.push(bed,hp,lp,bg2);
-    const nb=noiseBuf(a,'white',1);let next=a.currentTime+.1;
-    const sched=()=>{const now=a.currentTime;if(next<now)next=now;const until=now+.3;while(next<until){drop(a,ro,nb,R,next);next+=-Math.log(1-Math.random())/R.rate}};
-    sched();timer=setInterval(sched,100);
-    if(R.thunder){const rumble=()=>{if(!bg||bg.out!==out)return;thunder(a,ro);bg.t2=setTimeout(rumble,(22+Math.random()*30)*1000)};setTimeout(()=>{if(bg&&bg.out===out)bg.t2=setTimeout(rumble,6000)},0)}}
+  if(REC[kind]){const L=REC[kind];Promise.all(L.map(([n])=>loadRec(a,n))).then(bufs=>{if(!bg||bg.out!==out)return;const t0=a.currentTime;
+    L.forEach(([n,v],i)=>{const s=a.createBufferSource(),g=a.createGain();s.buffer=bufs[i];s.loop=true;g.gain.value=v;s.connect(g).connect(out);s.start(t0,i?Math.random()*bufs[i].duration:0);nodes.push(s,g)})}).catch(()=>{})}
   bg={nodes,timer,out};
 }
 
@@ -521,7 +506,7 @@ function startRun(name,items,sound){
   ui.run.rec={id:(mode==='evening'?'e':'m')+Date.now(),mode,date:todayKey(),start:Date.now(),time:ui.time,before:ui.feel,note:ui.note,items:items.map(a=>a.id),types:[...new Set(items.map(a=>a.type))]};
   scrollTo(0,0);render();
 }
-function stepSound(a){const r=ui.run;if(a.kind==='video')return'off';if(a.kind==='sound')return(r.sound&&r.sound!=='off'&&SOUNDS[r.sound])?r.sound:'bowls';return r.sound.startsWith('yt:')?(IOS?'pad':'off'):r.sound}
+function stepSound(a){const r=ui.run;if(a.kind==='video')return'off';if(a.kind==='sound'){const k=SALIAS[r.sound]||r.sound;return(k&&k!=='off'&&SOUNDS[k])?k:'bowls'}return r.sound.startsWith('yt:')?(IOS?'pad':'off'):r.sound}
 function drawStep(keepTime){
   const r=ui.run,a=r.items[r.i];stopTimers();
   if(!keepTime){r.left=Math.max(1,Math.round(+a.min*60));r.total=r.left}
