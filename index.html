@@ -412,7 +412,8 @@ const app=$('#app');
 const chips=(list,sel,act,multi)=>`<div class="chips">${list.map(([v,l])=>`<button class="chip" data-a="${act}" data-v="${esc(v)}" aria-pressed="${multi?(sel||[]).includes(v):sel===v}">${esc(l)}</button>`).join('')}</div>`;
 const dateLine=()=>new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
 const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'};
-const itemList=items=>`<ol>${items.map(a=>`<li><span>${esc(a.name)}</span><span>${+a.min} min</span></li>`).join('')}</ol>`;
+const srcOf=a=>a.kind==='video'?'YouTube video':a.kind==='link'?(/kineto/i.test(a.url||'')?'Kinetoflex':'Website link'):a.kind==='sound'?'Built-in sound':a.kind==='breath'?'Built-in breathing guide':a.kind==='journal'?'Built-in journal':'Built-in guide';
+const itemList=items=>`<ol>${items.map(a=>`<li><span>${esc(a.name)}<small style="display:block;font-size:12px;color:var(--soft)">${srcOf(a)}</small></span><span>${+a.min} min</span></li>`).join('')}</ol>`;
 
 function render(){
   stopTimers();
@@ -452,7 +453,7 @@ function pickList(){
   if(q)list=list.filter(a=>[a.name,TYPES[a.type],a.by,...(a.feels||[]).map(f=>FN[f])].join(' ').toLowerCase().includes(q));
   else if(F&&!ui.showAll)list=list.filter(a=>(a.feels||[]).includes(F));
   list=list.slice().sort((a,b)=>(+a.min)-(+b.min));
-  return list.map(a=>{const n=ui.pick.indexOf(a.id);return `<button class="pick" data-a="pick" data-v="${esc(a.id)}" aria-pressed="${n>=0}"><span class="circ">${n>=0?n+1:''}</span><span class="t">${esc(a.name)}<small>${esc(TYPES[a.type]||'')} · ${+a.min} min</small></span></button>`}).join('')||`<p class="muted">${q?'Nothing matches that. Try another word.':'Nothing here yet. Add activities in Library.'}</p>`;
+  return list.map(a=>{const n=ui.pick.indexOf(a.id);return `<button class="pick" data-a="pick" data-v="${esc(a.id)}" aria-pressed="${n>=0}"><span class="circ">${n>=0?n+1:''}</span><span class="t">${esc(a.name)}<small>${esc(TYPES[a.type]||'')} · ${+a.min} min · ${srcOf(a)}</small></span></button>`}).join('')||`<p class="muted">${q?'Nothing matches that. Try another word.':'Nothing here yet. Add activities in Library.'}</p>`;
 }
 function vBuild(){
   const F=ui.feel,T=ui.time||20;
@@ -504,7 +505,7 @@ function drawStep(keepTime){
   app.innerHTML=`<section class="run card" style="margin-top:-30px">
     <p class="step">${esc(r.name)} · ${r.i+1} of ${r.items.length}</p>
     <h3>${esc(a.name)}</h3>
-    ${a.by?`<p class="small">${esc(a.by)}</p>`:''}
+    <p class="small">${srcOf(a)}${a.by?' · '+esc(a.by):''}</p>
     ${big?`<p class="small" id="tsm" style="margin:6px 0 0"></p>`:`<div class="ring"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="46"/><circle class="pr" id="pr" cx="50" cy="50" r="46" stroke-dasharray="289" stroke-dashoffset="0"/></svg><b id="tm"></b></div>`}
     ${body}
     <p class="next">${nextA?'Next: '+esc(nextA.name):'Last one'}</p>
@@ -630,8 +631,8 @@ function vLibrary(){
   const GN={cue:'Evening cues',calm:'Calm and settle',move:'Move and stretch',light:'Light and water',mind:'Journal and brain'};
   return `<header><p class="date">Everything the menu picks from</p><h1>Library</h1></header>
   <div class="row" style="justify-content:center;margin-bottom:28px"><button class="btn main" data-a="lib-new">Add activity</button><button class="btn" data-a="mus-new">Add music</button></div>
-  ${Object.keys(GN).filter(k=>groups[k]).map(k=>`<section class="card"><h2>${GN[k]}</h2>${groups[k].map(a=>`<button class="lib" data-a="lib-edit" data-v="${esc(a.id)}"><span class="t">${esc(a.name)}<small>${{morning:'Morning',evening:'Evening',both:'Morning and evening'}[a.when||'morning']} · ${+a.min} min · ${esc((a.feels||[]).map(f=>FN[f]).filter(Boolean).join(', '))}</small></span><span class="small">Edit</span></button>`).join('')}</section>`).join('')}
-  <section class="card side"><h2>Background music</h2><p class="small">Plays under other activities.</p>${music().map(m=>`<button class="lib" data-a="lib-edit" data-v="${esc(m.id)}"><span class="t">${esc(m.name)}<small>${esc(m.by||'YouTube')}</small></span><span class="small">Edit</span></button>`).join('')||'<p class="muted">None yet.</p>'}</section>
+  ${Object.keys(GN).filter(k=>groups[k]).map(k=>`<section class="card"><h2>${GN[k]}</h2>${groups[k].map(a=>`<button class="lib" data-a="lib-edit" data-v="${esc(a.id)}"><span class="t">${esc(a.name)}<small>${srcOf(a)} · ${{morning:'Morning',evening:'Evening',both:'Morning and evening'}[a.when||'morning']} · ${+a.min} min · ${esc((a.feels||[]).map(f=>FN[f]).filter(Boolean).join(', '))}</small></span><span class="small">Edit</span></button>`).join('')}</section>`).join('')}
+  <section class="card side"><h2>Background music</h2><p class="small">Plays under other activities.</p>${music().map(m=>`<button class="lib" data-a="lib-edit" data-v="${esc(m.id)}"><span class="t">${esc(m.name)}<small>YouTube music${m.by?' · '+esc(m.by):''}</small></span><span class="small">Edit</span></button>`).join('')||'<p class="muted">None yet.</p>'}</section>
   ${S.favs.length?`<section class="card side"><h2>Saved routines</h2>${S.favs.map((f,i)=>`<div class="row end" style="border-top:1px solid var(--line);padding:8px 0"><span>${esc(f.name)}</span><button class="link" data-a="fav-del" data-v="${i}">Remove</button></div>`).join('')}</section>`:''}
   <section class="card side" id="settings"><h2>Settings</h2>
     <label class="f" for="worthy">Link to The Worthy Mindset (for "Visualize first?")</label>
