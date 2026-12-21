@@ -204,12 +204,15 @@ details.more>summary{list-style:none;display:inline-flex;font-size:11px;letter-s
 .ripples i:nth-child(2){animation-delay:3s}.ripples i:nth-child(3){animation-delay:6s}
 @keyframes rip2{0%{transform:scale(.25);opacity:0}15%{opacity:.9}100%{transform:scale(1.1);opacity:0}}
 @media(prefers-reduced-motion:reduce){.ripples i{animation:none;opacity:.6;transform:scale(.8)}.ripples i:nth-child(2){transform:scale(.55)}.ripples i:nth-child(3){transform:scale(.3)}}
+.flow{margin-top:20px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.flow .small{margin:0}.link.skip{font-size:13px}
+.words{margin:0}.words div{padding:11px 0;border-top:1px solid var(--line)}.words dt{display:inline;font-weight:400}.words dd{display:inline;margin:0;font-size:13px;color:var(--soft)}
 </style>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="grain" aria-hidden="true"></div>
-<a id="viz" class="viz" href="#library">Visualize first?</a>
+<a id="viz" class="viz" href="https://claude.ai/artifact/75FhbawH6YmeaShb3gwve8#worthy" target="_blank" rel="noopener">Visualize first?</a>
 <main id="app"><header><p class="date">&nbsp;</p><h1>Good morning</h1></header></main>
 <nav class="tabs" id="tabs" aria-label="Sections">
 <a href="#morning" data-r="morning">Morning</a><a href="#evening" data-r="evening">Evening</a><a href="#insights" data-r="insights">Insights</a><a href="#breakfast" data-r="breakfast">Breakfast</a><a href="#library" data-r="library">Library</a>
@@ -249,6 +252,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const okUrl=u=>/^https:\/\//i.test(u||'');
 const FEELS=[['stressed','Stressed',1],['anxious','Anxious',1],['low','Low',1],['tired','Tired',2],['foggy','Foggy',2],['okay','Okay',3],['calm','Calm',4],['energized','Energized',4]];
 const VAL=Object.fromEntries(FEELS.map(f=>[f[0],f[2]])),FN=Object.fromEntries(FEELS.map(f=>[f[0],f[1]]));
+const WORDS=[['Goal','a big dream (in Goal Coach)'],['Adventure','a chapter of a goal'],['Quest','a project'],['Tiny step','one small action'],['Idea','maybe later']];
 const TIMES=[5,10,20,30,45,60];
 const TYPES={breath:'Breathing',tapping:'Tapping',rest:'Deep rest',sound:'Sound bath',qigong:'Qigong',yoga:'Yoga',mobility:'Mobility',move:'Movement',stretch:'Stretching',light:'Daylight and water',journal:'Journaling',brain:'Brain warm-up',dim:'Dim the lights',shutdown:'Work shutdown',prep:'Set up tomorrow',body:'Warm shower or bath',quiet:'Quiet time',worry:'Worry parking'};
 const CAT={breath:'calm',tapping:'calm',rest:'calm',sound:'calm',qigong:'move',yoga:'move',mobility:'move',move:'move',stretch:'move',light:'light',journal:'mind',brain:'mind',dim:'cue',shutdown:'cue',prep:'cue',body:'calm',quiet:'calm',worry:'mind'};
@@ -284,13 +288,11 @@ const SEED=[
 {id:'b-bath5',when:'both',name:'Sound bath',min:5,kind:'sound',type:'sound',energy:1,feels:['stressed','anxious','low','calm']},
 {id:'b-bath10',when:'both',name:'Longer sound bath',min:10,kind:'sound',type:'sound',energy:1,feels:['stressed','anxious','calm','tired']},
 {id:'e-dim',when:'evening',name:'Dim the lights',min:2,kind:'cues',type:'dim',energy:1,feels:['stressed','anxious','low','tired','foggy','okay','calm','energized'],cues:[C(40,'Switch off the big overhead lights. Lamps only'),C(40,'Turn screens to night mode and lower the brightness'),C(40,'If you have warm bulbs or candles, now is their moment')],note:'Best 1 to 2 hours before bed.'},
-{id:'e-shut',when:'evening',name:'Work is done',min:3,kind:'cues',type:'shutdown',energy:1,feels:['stressed','anxious','energized','okay','foggy','low','tired','calm'],cues:[C(45,'Write tomorrow\'s first work task on a sticky note'),C(45,'Close the laptop and every work tab'),C(45,'Put work things out of sight: bag, notebook, laptop'),C(45,'Say it out loud: work is done for today')]},
 {id:'e-prep',when:'evening',name:'Set up tomorrow morning',min:5,kind:'cues',type:'prep',energy:1,feels:['stressed','anxious','energized','okay','foggy','low','tired','calm'],cues:[C(40,'Fill a glass of water and put it on your nightstand'),C(50,'Lay out tomorrow\'s clothes'),C(50,'Breakfast: move a smoothie jar or overnight oats to the front of the fridge'),C(40,'Keys, bag and anything you need by the door'),C(40,'Open the curtains a little, or set your light lamp ready'),C(40,'Plug your phone in away from the bed'),C(40,'Done. Morning-you will thank you')]},
 {id:'e-room',when:'evening',name:'Bedroom reset',min:3,kind:'cues',type:'prep',energy:1,feels:['stressed','anxious','energized','okay','calm'],cues:[C(45,'Clear the bedside table'),C(45,'Make the room a little cooler. Open a window or lower the heat'),C(45,'Lay out pajamas and anything cozy'),C(45,'Lights down to one lamp')]},
 {id:'e-shower',when:'evening',name:'Warm shower or bath',min:10,kind:'cues',type:'body',energy:1,feels:['stressed','anxious','energized','tired','low','calm','okay'],cues:[C(540,'Warm water, no rush. Let your shoulders drop'),C(60,'Dry off and get straight into something comfortable')],note:'A warm shower 1 to 2 hours before bed helps your body cool down for sleep.'},
 {id:'e-stretch',when:'evening',name:'Evening floor stretch',min:6,kind:'cues',type:'stretch',energy:1,feels:['stressed','anxious','energized','okay','calm','tired'],cues:[C(60,'Child\'s pose. Knees wide, arms forward, forehead down'),C(60,'Lie on your back, hug your knees, rock side to side'),C(60,'Knees to the left, look right. Breathe'),C(60,'Knees to the right, look left. Breathe'),C(60,'Legs up the wall, or on a chair'),C(60,'Lie still. Heavy arms, heavy legs')]},
 {id:'e-quiet',when:'evening',name:'Paper book and tea',min:15,kind:'cues',type:'quiet',energy:1,feels:['energized','okay','calm','stressed','anxious'],cues:[C(900,'Something to read on paper and a caffeine-free tea. Phone stays away')]},
-{id:'e-worry',when:'evening',name:'Worry parking',min:3,kind:'journal',type:'worry',energy:1,feels:['stressed','anxious','energized','foggy'],prompts:['Write down anything still buzzing around your head','For each one: is there one tiny next step? Write it next to it','Close the page. It will be here tomorrow']},
 {id:'e-breath',when:'evening',name:'Slow breathing for sleep',min:4,kind:'breath',pattern:'exhale',type:'breath',energy:1,feels:['stressed','anxious','energized','okay','calm','tired']},
 {id:'k-lesson',name:'Kinetoflex lesson',min:15,kind:'link',url:'https://courses.kineto-flex.com/',type:'stretch',energy:2,feels:['energized','okay','calm','foggy'],note:'Edit this in Library and paste the exact lesson link.'},
 {id:'m-mountain',name:'Mountain Meditation',kind:'music',yt:'u1If4uGyBD4',by:'Malte Marten',mood:'calm'},
@@ -305,16 +307,30 @@ const SEED=[
 
 /* ---------- storage: local cache + private db sync ---------- */
 const LS='morning-menu-v1';
-const SEEDV=2;
+/* Sarah's other two apps */
+const GOAL_COACH='https://claude.ai/artifact/75FhbawH6YmeaShb3gwve8';
+const LET_GO=GOAL_COACH+'#letgo';
+const OVERVIEW_URL=''; /* ADD app, Today's Overview: add the link once it is built */
+const goalUrl=()=>okUrl(S.settings.worthy)?S.settings.worthy:GOAL_COACH+'#worthy';
+const overviewUrl=()=>okUrl(S.settings.overview)?S.settings.overview:OVERVIEW_URL;
+const nextBtn=(label,url)=>`<div class="flow">${url?`<a class="btn main" href="${esc(url)}" target="_blank" rel="noopener" data-a="flow-next">Next: ${label}</a>`:`<button class="btn main" data-a="flow-soon">Next: ${label}</button><p class="small">Opens once your ADD app is built.</p>`}<button class="link skip" data-a="home">Skip</button></div>`;
+const SEEDV=3;
+/* The evening is for the body only: work wrap-up lives in the ADD app, feelings in Goal Coach */
+const RETIRED=['e-shut','e-worry'];
 const fresh=()=>({lib:SEED.map(a=>JSON.parse(JSON.stringify(a))),favs:[],myBf:[],settings:{worthy:'',meds:false},mornings:[],evenings:[],removed:[],seedV:SEEDV,updated:0});
 let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
 if(!S||!Array.isArray(S.lib))S=fresh();
 S.favs=S.favs||[];S.myBf=S.myBf||[];S.mornings=S.mornings||[];S.evenings=S.evenings||[];S.removed=S.removed||[];S.settings=S.settings||{worthy:'',meds:false};
-function migrate(){if((S.seedV||1)>=SEEDV)return false;const have=new Set(S.lib.map(a=>a.id));SEED.forEach(a=>{const x=S.lib.find(y=>y.id===a.id);if(x){if(a.when&&!x.when)x.when=a.when}else if(!S.removed.includes(a.id))S.lib.push(JSON.parse(JSON.stringify(a)))});S.seedV=SEEDV;return true}
+function migrate(){if((S.seedV||1)>=SEEDV)return false;const have=new Set(S.lib.map(a=>a.id));SEED.forEach(a=>{const x=S.lib.find(y=>y.id===a.id);if(x){if(a.when&&!x.when)x.when=a.when}else if(!S.removed.includes(a.id))S.lib.push(JSON.parse(JSON.stringify(a)))});retire();S.seedV=SEEDV;return true}
+/* Takes retired activities out of the library and saved routines, keeping a copy (with any edits) in S.retired */
+function retire(){const out=S.lib.filter(a=>RETIRED.includes(a.id)),fv=S.favs.filter(f=>f.items.some(i=>RETIRED.includes(i)));
+  if(!out.length&&!fv.length)return;
+  S.retired=[...(S.retired||[]),{lib:out,favs:JSON.parse(JSON.stringify(fv))}];
+  S.lib=S.lib.filter(a=>!RETIRED.includes(a.id));fv.forEach(f=>f.items=f.items.filter(i=>!RETIRED.includes(i)));S.favs=S.favs.filter(f=>f.items.length)}
 if(migrate()){S.updated=Date.now();try{localStorage.setItem('morning-menu-v1',JSON.stringify(S))}catch(e){}}
 let db=null,base='',pT=0;
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
-const prefsDoc=()=>({lib:S.lib,favs:S.favs,myBf:S.myBf,settings:S.settings,removed:S.removed,seedV:S.seedV||1,updated:S.updated});
+const prefsDoc=()=>({lib:S.lib,favs:S.favs,myBf:S.myBf,settings:S.settings,removed:S.removed,retired:S.retired||[],seedV:S.seedV||1,updated:S.updated});
 async function pushPrefs(){if(!db||!base)return;try{await db.doc(base+'prefs').set(prefsDoc())}catch(e){}}
 function savePrefs(){S.updated=Date.now();persist();clearTimeout(pT);pT=setTimeout(pushPrefs,700)}
 function saveMorning(r){const L=r.id[0]==='e'?S.evenings:S.mornings;const i=L.findIndex(m=>m.id===r.id);if(i<0)L.push(r);else L[i]=r;persist();if(db&&base)db.doc(base+r.id).set(r).catch(()=>{})}
@@ -327,7 +343,7 @@ function saveMorning(r){const L=r.id[0]==='e'?S.evenings:S.mornings;const i=L.fi
     db=d;base='data/users/'+id+'/';
     const remote={};(snap.docs||[]).forEach(x=>{remote[x.id]=x.data()});
     const rp=remote.prefs;
-    if(rp&&(rp.updated||0)>(S.updated||0)){if(Array.isArray(rp.lib))S.lib=JSON.parse(JSON.stringify(rp.lib));S.favs=JSON.parse(JSON.stringify(rp.favs||[]));S.myBf=JSON.parse(JSON.stringify(rp.myBf||[]));S.settings={...S.settings,...(rp.settings||{})};S.removed=[...(rp.removed||[])];S.seedV=rp.seedV||1;S.updated=rp.updated;if(migrate())S.updated=Date.now()}
+    if(rp&&(rp.updated||0)>(S.updated||0)){if(Array.isArray(rp.lib))S.lib=JSON.parse(JSON.stringify(rp.lib));S.favs=JSON.parse(JSON.stringify(rp.favs||[]));S.myBf=JSON.parse(JSON.stringify(rp.myBf||[]));S.settings={...S.settings,...(rp.settings||{})};S.removed=[...(rp.removed||[])];if(rp.retired)S.retired=JSON.parse(JSON.stringify(rp.retired));S.seedV=rp.seedV||1;S.updated=rp.updated;if(migrate())S.updated=Date.now()}
     const have=new Set(S.mornings.map(m=>m.id));
     S.evenings.forEach(m=>have.add(m.id));
     for(const k in remote)if((k[0]==='m'||k[0]==='e')&&k!=='prefs'&&!have.has(k))(k[0]==='e'?S.evenings:S.mornings).push(JSON.parse(JSON.stringify(remote[k])));
@@ -363,7 +379,7 @@ const SOUND_FOR={stressed:'bowls',anxious:'bowls',low:'pad',tired:'off',foggy:'o
 function build(T,F,order,salt,mode){
   const lib=acts(mode||'morning');let left=T;const out=[],used=new Set(),types=new Set();
   const cap=T<=10?3:T<=30?4:5;
-  const score=a=>(a.feels||[]).includes(F)*4-(types.has(a.type)?2:0)+hash(a.id+salt)*2.5+(+a.min/T)*5+(mode==='evening'&&['e-dim','e-prep','e-shut'].includes(a.id))*3;
+  const score=a=>(a.feels||[]).includes(F)*4-(types.has(a.type)?2:0)+hash(a.id+salt)*2.5+(+a.min/T)*5+(mode==='evening'&&['e-dim','e-prep'].includes(a.id))*3;
   for(let round=0;round<3&&left>0;round++)for(const c of order){
     if(left<1||out.length>=cap)break;
     const fit=lib.filter(a=>CAT[a.type]===c&&!used.has(a.id)&&+a.min>0&&+a.min<=left);
@@ -373,10 +389,10 @@ function build(T,F,order,salt,mode){
     cand.sort((x,y)=>score(y)-score(x));const a=cand[0];
     out.push(a);used.add(a.id);types.add(a.type);left-=+a.min;
   }
-  if(mode==='evening'){const rank={dim:0,shutdown:1};out.sort((a,b)=>(rank[a.type]??5)-(rank[b.type]??5))}
+  if(mode==='evening'){out.sort((a,b)=>(a.type==='dim'?0:1)-(b.type==='dim'?0:1))}
   return out;
 }
-const EFLAV=[['Ready for tomorrow',['cue','cue','cue','calm','move'],'pad'],['Lights low, body soft',['cue','move','calm','cue','calm'],'rain'],['Quiet mind',['cue','mind','calm','cue','calm'],'bowls']];
+const EFLAV=[['Ready for tomorrow',['cue','cue','cue','calm','move'],'pad'],['Lights low, body soft',['cue','move','calm','cue','calm'],'rain'],['Quiet body',['calm','cue','calm','move','calm'],'bowls']];
 function suggestions(){
   const {time:T,feel:F}=ui,M=ui.mode;if(!T||!F)return[];
   const seen=new Set(),res=[];
@@ -430,7 +446,7 @@ const ytWatch=id=>'https://www.youtube.com/watch?v='+encodeURIComponent(id);
 
 /* ---------- rendering ---------- */
 const app=$('#app');
-const chips=(list,sel,act,multi)=>`<div class="chips">${list.map(([v,l])=>`<button class="chip" data-a="${act}" data-v="${esc(v)}" aria-pressed="${multi?(sel||[]).includes(v):sel===v}">${esc(l)}</button>`).join('')}</div>`;
+const chips=(list,sel,act,multi)=>`<div class="chips">${list.map(([v,l,sm])=>`<button class="chip" data-a="${act}" data-v="${esc(v)}" aria-pressed="${multi?(sel||[]).includes(v):sel===v}">${esc(l)}${sm?` <small>· ${esc(sm)}</small>`:''}</button>`).join('')}</div>`;
 const dateLine=()=>new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
 const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'};
 const srcOf=a=>a.kind==='video'?'YouTube video':a.kind==='link'?(/kineto/i.test(a.url||'')?'Kinetoflex':'Website link'):a.kind==='sound'?'Built-in sound':a.kind==='breath'?'Built-in breathing guide':a.kind==='journal'?'Built-in journal':'Built-in guide';
@@ -444,8 +460,7 @@ function render(){
   if(document.body.dataset.mode!==md){document.body.dataset.mode=md;const top=md==='evening'?'#5d6d84':'#a2b3c8';document.documentElement.classList.toggle('ev',md==='evening');document.querySelector('meta[name=theme-color]')?.setAttribute('content',top);draw(performance.now()/1000)}
   document.querySelectorAll('#tabs a').forEach(a=>{if(a.dataset.r===r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   $('#tabs').hidden=r==='run';const tb=document.querySelector('#tabs a[data-r="'+(ui.check?'morning':r)+'"]');if(tb&&r==='check')tb.setAttribute('aria-current','page');
-  const w=S.settings.worthy;$('#viz').hidden=!(r==='morning'||r==='evening')||!!ui.view;$('#viz').textContent=r==='evening'?'Let it go first?':'Visualize first?';$('#viz').href=okUrl(w)?w:'#library';
-  if(okUrl(w)){$('#viz').target='_blank';$('#viz').rel='noopener'}else $('#viz').removeAttribute('target');
+  $('#viz').hidden=r!=='morning'||!!ui.view;$('#viz').href=goalUrl();
   if(r==='run')return drawStep();
   app.innerHTML=r==='check'?vCheck():r==='insights'?vInsights():r==='breakfast'?vBreakfast():r==='library'?vLibrary():ui.view==='build'?vBuild():ui.view==='done'?vDone():ui.view==='edone'?vEDone():vMorning();
   if((r==='morning'||r==='evening')&&!ui.view&&ui._scroll){ui._scroll=0;setTimeout(()=>$('#sugs')?.scrollIntoView({behavior:still?'auto':'smooth',block:'start'}),60)}
@@ -453,13 +468,13 @@ function render(){
 
 function vMorning(){
   const ev=ui.mode==='evening',sug=suggestions(),favs=S.favs.filter(f=>(f.mode||'morning')===ui.mode);
-  return `<header><p class="date">${esc(dateLine())}</p><h1>${ev?'Wind down':greet()}</h1>${ev?'<p class="sub">Start before you\'re tired. Lights low from here.</p>':''}</header>
+  return `<header><p class="date">${esc(dateLine())}</p><h1>${ev?'Wind down':greet()}</h1>${ev?'<p class="sub">Just for your body: slow down and set up tomorrow.</p>':''}</header>
   <section class="card" aria-label="Check in">
     <p class="q">How much time do I have?</p>
     ${chips(TIMES.map(t=>[t,t===60?'1 hour':t+' min']),ui.time,'time')}
     <p class="q">How am I feeling?</p>
     ${chips(FEELS.map(f=>[f[0],f[1]]),ui.feel,'feel')}
-    ${ui.showNote||ui.note?`<label class="f" for="note">${ev?'Anything to note?':'Anything to note? Sleep, body, mood'}</label><textarea id="note" placeholder="${ev?'Long day, sore neck…':'Slept badly, sore back…'}">${esc(ui.note)}</textarea>`:`<button class="btn soft" data-a="shownote" style="margin-top:4px">${ev?'Add a note':'Add a note (sleep, anything)'}</button>`}
+    ${ui.showNote||ui.note?`<label class="f" for="note">${ev?'Anything to note?':'Anything to note? Sleep, body, mood'}</label><textarea id="note" placeholder="${ev?'Sore neck, tight shoulders…':'Slept badly, sore back…'}">${esc(ui.note)}</textarea>`:`<button class="btn soft" data-a="shownote" style="margin-top:4px">${ev?'Add a note':'Add a note (sleep, anything)'}</button>`}
   </section>
   <div id="sugs">${ui.time&&ui.feel?`
     <div class="sec"><h2>Pick one</h2><p>${esc(FN[ui.feel])}, ${ui.time===60?'1 hour':ui.time+' minutes'}</p></div>
@@ -560,7 +575,7 @@ function finishRun(){const r=ui.run;stopTimers();setBg('off');try{keep&&keep.pau
 
 /* ---------- after check-in ---------- */
 const BEDS=[['b10','Before 10',21.75],['b11','10–11',22.5],['b12','11–12',23.5],['b1','12–1',24.5],['a1','After 1',25.5]];
-const STRESS=[['work','Work'],['money','Money'],['people','People'],['health','Health'],['todos','To-dos'],['none','Nothing much']];
+const STRESS=[['work','Work'],['money','Money'],['people','People'],['health','Health'],['todos','Quests','projects'],['none','Nothing much']];
 const EXTRAS=[['cycle','Cycle phase',[['period','Period'],['after','After period'],['mid','Mid-cycle'],['before','Before period'],['na','Not tracking']]],['caf','Caffeine after 2 pm yesterday?',[['y','Yes'],['n','No']]],['screens','Screens in bed?',[['none','None'],['little','A little'],['lot','Scrolled a lot']]],['water','Water before your routine?',[['y','Yes'],['n','No']]],['protein','Breakfast with protein?',[['y','Yes'],['n','No'],['later','Not yet']]],['meds','Medication',[['ontime','On time'],['late','Late'],['skipped','Skipped'],['nottoday','Not today']]]];
 function vCheck(){const c=ui.check;
   return `<header><p class="date">${c.edit?'Change your answers':'Done. Nice.'}</p><h1>${c.edit?'Today\'s check-in':'How do you feel now?'}</h1></header>
@@ -588,11 +603,14 @@ function saveCheck(skip){const c=ui.check,r=c.rec;
 function vDone(){const n=S.mornings.filter(m=>m.after).length;
   return `<header><p class="date">Saved</p><h1>That counts</h1></header>
   <section class="card" style="text-align:center"><p>${n>=5?'Your insights have something new to look at.':`${n} of 5 check-ins before insights start showing patterns.`}</p>
-  <div class="row" style="justify-content:center;margin-top:20px"><a class="btn main" href="#breakfast" data-a="clearview">Breakfast ideas</a><a class="btn" href="#insights" data-a="clearview">Insights</a></div>
-  <button class="link" data-a="home" style="margin-top:12px">Back to the start</button>${todayMs().length?`<button class="link" data-a="c-edit" data-v="${esc(todayMs().slice(-1)[0].id)}" style="margin-top:4px">Change today's answers</button>`:''}</section>`}
+  ${nextBtn("Today's Overview",overviewUrl())}</section>
+  <section class="card side" style="text-align:center"><div class="row" style="justify-content:center"><a class="btn soft" href="#breakfast" data-a="clearview">Breakfast ideas</a><a class="btn soft" href="#insights" data-a="clearview">Insights</a></div>
+  ${todayMs().length?`<button class="link" data-a="c-edit" data-v="${esc(todayMs().slice(-1)[0].id)}" style="margin-top:12px">Change today's answers</button>`:''}</section>`}
 
-function vEDone(){return `<header><p class="date">Done</p><h1>Lights low</h1><p class="sub">Tomorrow is set up. Head to bed while it's easy.</p></header>
-  <section class="card" style="text-align:center"><p>Your water, clothes and breakfast are waiting for morning-you.</p><button class="link" data-a="home">Back</button></section>`}
+function vEDone(){const prep=(S.evenings.slice(-1)[0]?.done||[]).includes('e-prep');
+  return `<header><p class="date">Done</p><h1>Body settled</h1><p class="sub">Keep the lights low from here.</p></header>
+  <section class="card" style="text-align:center"><p>${prep?'Tomorrow is set up. ':''}If any feelings are still around, set them down next.</p>
+  ${nextBtn('Let it go',LET_GO)}</section>`}
 /* ---------- insights ---------- */
 const lifted=m=>VAL[m.after]>VAL[m.before]||(VAL[m.after]>=4&&VAL[m.before]>=4);
 const good=f=>VAL[f]>=3;
@@ -636,7 +654,7 @@ function vInsights(){
    <p style="margin:12px 0 0">After: ${endGood} of ${ms.length}</p><div class="bar"><i style="width:${pct(endGood,ms.length)}%"></i></div>
   </section>
   ${out.length?`<section class="card side"><h2>Sleep and more</h2>${out.map(([t,l])=>`<p class="ins">${esc(t)}<small>${esc(l)}</small></p>`).join('')}${avgH?`<p class="small">Roughly ${avgH} hours of sleep on average, worked out from your bedtimes.</p>`:''}</section>`:''}
-  ${sTop.length?`<section class="card side"><h2>On your mind lately</h2><p class="small">Last two weeks</p>${sTop.map(([k,n])=>`<p style="margin:12px 0 0">${esc((STRESS.find(s=>s[0]===k)||[,k])[1])}: ${n} ${n===1?'morning':'mornings'}</p><div class="bar"><i style="width:${n/sMax*100}%"></i></div>`).join('')}</section>`:''}`;
+  ${sTop.length?`<section class="card side"><h2>On your mind lately</h2><p class="small">Last two weeks</p>${sTop.map(([k,n])=>`<p style="margin:12px 0 0">${(([,l,sm])=>esc(l)+(sm?` <small>· ${esc(sm)}</small>`:''))(STRESS.find(s=>s[0]===k)||[,k])}: ${n} ${n===1?'morning':'mornings'}</p><div class="bar"><i style="width:${n/sMax*100}%"></i></div>`).join('')}</section>`:''}`;
 }
 
 /* ---------- breakfast ---------- */
@@ -661,9 +679,12 @@ function vLibrary(){
   ${Object.keys(GN).filter(k=>groups[k]).map(k=>`<section class="card"><h2>${GN[k]}</h2>${groups[k].map(a=>`<button class="lib" data-a="lib-edit" data-v="${esc(a.id)}"><span class="t">${esc(a.name)}<small>${srcOf(a)} · ${{morning:'Morning',evening:'Evening',both:'Morning and evening'}[a.when||'morning']} · ${+a.min} min · ${esc((a.feels||[]).map(f=>FN[f]).filter(Boolean).join(', '))}</small></span><span class="small">Edit</span></button>`).join('')}</section>`).join('')}
   <section class="card side"><h2>Background music</h2><p class="small">Plays under other activities.</p>${music().map(m=>`<button class="lib" data-a="lib-edit" data-v="${esc(m.id)}"><span class="t">${esc(m.name)}<small>YouTube music${m.by?' · '+esc(m.by):''}</small></span><span class="small">Edit</span></button>`).join('')||'<p class="muted">None yet.</p>'}</section>
   ${S.favs.length?`<section class="card side"><h2>Saved routines</h2>${S.favs.map((f,i)=>`<div class="row end" style="border-top:1px solid var(--line);padding:8px 0"><span>${esc(f.name)}</span><button class="link" data-a="fav-del" data-v="${i}">Remove</button></div>`).join('')}</section>`:''}
+  <section class="card side"><h2>Words in all my apps</h2><dl class="words">${WORDS.map(([w,m])=>`<div><dt>${w}</dt> <dd>· ${m}</dd></div>`).join('')}</dl></section>
   <section class="card side" id="settings"><h2>Settings</h2>
-    <label class="f" for="worthy">Link to The Worthy Mindset (for "Visualize first?")</label>
-    <input id="worthy" type="url" placeholder="https://…" value="${esc(S.settings.worthy)}">
+    <label class="f" for="overview">Link to Today's Overview (my ADD app)</label>
+    <input id="overview" type="url" placeholder="Paste it here once it's built" value="${esc(S.settings.overview||'')}">
+    <label class="f" for="worthy">Link to Goal Coach (already connected)</label>
+    <input id="worthy" type="url" placeholder="Leave empty to use the usual link" value="${esc(S.settings.worthy)}">
     <div class="row" style="margin-top:18px"><button class="chip" data-a="meds" aria-pressed="${!!S.settings.meds}">I take ADHD medication (adds a check-in question)</button></div>
     <details style="margin-top:18px"><summary>Backup and restore</summary>
       <p class="small">Copy your data somewhere safe, or paste a backup to restore it.</p>
@@ -681,7 +702,7 @@ function editor(a){
   ${isM?'':`<label class="f" for="e-kind">What is it?</label><select id="e-kind">${Object.entries(KINDS).map(([k,l])=>`<option value="${k}" ${a.kind===k?'selected':''}>${l}</option>`).join('')}</select>
   <label class="f" for="e-when">When</label><select id="e-when">${[['morning','Morning'],['evening','Evening'],['both','Both']].map(([k,l])=>`<option value="${k}" ${(a.when||'morning')===k?'selected':''}>${l}</option>`).join('')}</select>
   <label class="f" for="e-min">Minutes</label><input id="e-min" type="number" min="1" max="120" value="${+a.min||5}">
-  <label class="f" for="e-type">Type</label><select id="e-type">${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${a.type===k?'selected':''}>${l}</option>`).join('')}</select>
+  <label class="f" for="e-type">Type</label><select id="e-type">${Object.entries(TYPES).filter(([k])=>a.type===k||!['shutdown','worry'].includes(k)).map(([k,l])=>`<option value="${k}" ${a.type===k?'selected':''}>${l}</option>`).join('')}</select>
   <p class="f">Good when feeling</p><div class="chips" id="e-feels">${FEELS.map(([f,l])=>`<button type="button" class="chip" data-a="e-feel" data-v="${f}" aria-pressed="${(a.feels||[]).includes(f)}">${l}</button>`).join('')}</div>`}
   <div data-show="video music"><label class="f" for="e-yt">YouTube link</label><input id="e-yt" type="url" value="${esc(a.yt?ytWatch(a.yt):'')}" placeholder="https://www.youtube.com/watch?v=…"></div>
   ${isM?'':`<div data-show="link"><label class="f" for="e-url">Link</label><input id="e-url" type="url" value="${esc(a.url||'')}" placeholder="https://…"></div>
@@ -733,6 +754,8 @@ document.addEventListener('click',e=>{
       ui.favName='';if(a==='begin-build')startRun(nm||'Your mix',ui.pick.map(byId),ui.sound);else{ui.view=null;render()}break}
     case a==='begin-fav':{const f=S.favs.find(x=>x.id===v);if(f)startRun(f.name,f.items.map(byId),f.sound);break}
     case a==='home':ui.view=null;location.hash='#'+(ui.mode||'morning');render();scrollTo(0,0);break;
+    case a==='flow-next':setTimeout(()=>{ui.view=null;render();scrollTo(0,0)},600);break; /* back at the start when she returns */
+    case a==='flow-soon':toast('Your ADD app is not linked yet');break;
     case a==='clearview':ui.view=null;break;
     case a==='pause':{const r=ui.run;r.paused=!r.paused;if(!r.paused)r.endAt=Date.now()+r.left*1000;drawStep(true);break}
     case a==='next':advance();break;
@@ -762,7 +785,7 @@ document.addEventListener('click',e=>{
     case a==='fav-del':confirmIn('Remove this saved routine?',()=>{S.favs.splice(+v,1);savePrefs();render()});break;
     case a==='meds':S.settings.meds=!S.settings.meds;savePrefs();b.setAttribute('aria-pressed',S.settings.meds);break;
     case a==='copy':{const t=JSON.stringify(S);navigator.clipboard?.writeText(t).then(()=>toast('Copied'),()=>{$('#paste').value=t;toast('Select the text below and copy it')});break}
-    case a==='restore':{try{const d=JSON.parse($('#paste').value);if(!Array.isArray(d.lib))throw 0;confirmIn('Replace everything with this backup?',()=>{S={...fresh(),...d};S.updated=Date.now();persist();pushPrefs();S.mornings.forEach(m=>db&&base&&db.doc(base+m.id).set(m).catch(()=>{}));render();toast('Restored')})}catch(x){toast('That backup could not be read')}break}
+    case a==='restore':{try{const d=JSON.parse($('#paste').value);if(!Array.isArray(d.lib))throw 0;confirmIn('Replace everything with this backup?',()=>{S={...fresh(),...d,seedV:d.seedV||1};migrate();S.updated=Date.now();persist();pushPrefs();S.mornings.forEach(m=>db&&base&&db.doc(base+m.id).set(m).catch(()=>{}));render();toast('Restored')})}catch(x){toast('That backup could not be read')}break}
     case a==='reset-lib':confirmIn('Put back the starter library? Your own additions and edits will go.',()=>{S.lib=fresh().lib;S.removed=[];savePrefs();render();toast('Starter library restored')});break;
   }
 });
@@ -773,7 +796,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='e-kind')showKind();
   if(t.id==='snd')ui.sound=t.value;
   if(t.id==='rsnd'&&ui.run){ui.run.sound=t.value;drawStep(true)}
-  if(t.id==='worthy'){const u=t.value.trim();if(u&&!okUrl(u)){toast('Links need to start with https://');return}S.settings.worthy=u;savePrefs();toast('Saved')}});
+  if(t.id==='worthy'||t.id==='overview'){const u=t.value.trim();if(u&&!okUrl(u)){toast('Links need to start with https://');return}S.settings[t.id]=u;savePrefs();toast('Saved')}});
 document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='note')ui.note=t.value;
   if(t.id==='bq'){ui.q=t.value;const pl=$('#picklist');if(pl)pl.innerHTML=pickList()}
@@ -781,7 +804,6 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.id==='dump'&&ui.run)ui.run.dump=t.value;});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 addEventListener('hashchange',()=>{if(ui.run)return;ui.check=null;const r=route();if(r!=='morning'&&r!=='evening')ui.view=null;else if(r!==ui.mode)ui.view=null;render();scrollTo(0,0)});
-$('#viz').addEventListener('click',e=>{if(!okUrl(S.settings.worthy)){e.preventDefault();location.hash='#library';setTimeout(()=>{$('#worthy')?.focus();toast('Paste your Worthy Mindset link here')},80)}});
 
 /* keep picks through a page refresh */
 const hot=window.claude?.hot;
